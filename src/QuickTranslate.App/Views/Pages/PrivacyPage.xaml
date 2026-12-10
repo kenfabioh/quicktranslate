@@ -1,0 +1,53 @@
+<UserControl x:Class="QuickTranslate.App.Views.Pages.PrivacyPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:QuickTranslate.App.Controls" xmlns:pages="clr-namespace:QuickTranslate.App.Views.Pages">
+    <StackPanel>
+        <TextBlock Text="Privacidade" Style="{StaticResource PageTitle}" />
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Nossos compromissos" Style="{StaticResource CardTitle}" />
+                <ItemsControl ItemsSource="{Binding Principles}" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,3">
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="#3FB950" Margin="0,2,10,0" />
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Serviços externos autorizados" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
+                           Text="Marque para permitir que o texto que você traduz seja enviado ao serviço. Desmarque para revogar." />
+                <ItemsControl ItemsSource="{Binding Consents}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,6">
+                                <CheckBox IsChecked="{Binding Granted}">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                </CheckBox>
+                                <TextBlock Text="{Binding Note}" Style="{StaticResource Hint}" Margin="28,2,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="Revogar todas as autorizações" Command="{Binding RevokeAllCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Dados locais" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="O log de diagnóstico guarda apenas metadados (motor usado, tamanhos, tempos e erros), nunca o texto das mensagens." />
+                <CheckBox Content="Manter log de diagnóstico local (somente metadados)" IsChecked="{Binding DiagnosticLog}" />
+                <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Hint}" Margin="0,10,0,0" />
+                <Button Content="Abrir pasta de dados" Command="{Binding OpenDataFolderCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,36 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
+[SemVer](https://semver.org/lang/pt-BR/).
+
+## [0.1.0] — 2026-12-10
+
+Primeira versão funcional: traduzir o que se escreve (pt → en) no Discord com um atalho global.
+
+### Adicionado
+- Solução .NET 10 (`QuickTranslate.Core`, `QuickTranslate.App` WPF, `QuickTranslate.Tests`).
+- Atalho global configurável (padrão `Ctrl+Alt+T`) que copia o campo de mensagem, traduz e **substitui** o texto
+  pela tradução, sem enviar. Atalho opcional "traduzir e enviar" (`Ctrl+Alt+Enter`), **desativado por padrão**.
+- Motor **Google Tradutor (não oficial)**, gratuito e sem chave, com tentativas educadas (espera crescente) em
+  HTTP 429/503 e tempo limite configurável. Arquitetura modular (`ITranslationEngine`) com fallback automático
+  entre motores habilitados.
+- Preservação de conteúdo: URLs, e-mails, menções/canais/cargos/emojis personalizados/timestamps do Discord,
+  `@everyone`/`@here`, `:atalhos:`, blocos e trechos de código, caminhos Windows/UNC/Unix, IPs (v4/v6),
+  nomes de arquivo, emojis Unicode, marcadores Markdown e termos do glossário. Validação dos marcadores e
+  tradução por segmentos como alternativa quando o motor os altera.
+- Consentimento explícito, por motor, antes de enviar texto a serviços externos (diálogo na primeira vez;
+  revogável em Privacidade).
+- Segurança do fluxo: restrição a aplicativos permitidos (padrão: Discord), verificação de que a janela original
+  continua ativa antes de colar/enviar, espera da liberação das teclas do atalho, limite de tamanho do texto.
+- Área de transferência: backup e restauração dos formatos mais comuns; o texto temporário é marcado para não
+  entrar no histórico (Win+V) nem na nuvem.
+- Interface WPF (MVVM) com tema Fluent nativo claro/escuro/automático e as seções Geral, Idiomas, Motores de
+  tradução, Atalhos, Aplicativos, Glossário, Privacidade, Configurações avançadas e Sobre.
+- Ícone na bandeja, inicialização opcional com o Windows (HKCU), minimizar/fechar para a bandeja, instância única.
+- Configurações em JSON (`%APPDATA%\QuickTranslate\settings.json`, escrita atômica, recuperação de arquivo
+  corrompido), segredos protegidos com DPAPI, log local só com metadados.
+- `QUICKTRANSLATE_DATA_DIR` para redirecionar a pasta de dados (modo portátil e testes).
+- 129 testes automatizados (xUnit).
+
+### Limitações conhecidas
+Veja [ROADMAP.md](ROADMAP.md#problemas-conhecidos).

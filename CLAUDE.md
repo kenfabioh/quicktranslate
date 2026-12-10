@@ -1,0 +1,53 @@
+# CLAUDE.md — contexto do projeto QuickTranslate
+
+Aplicativo Windows (C# / .NET 10 / WPF / MVVM) que traduz o que o usuário escreve no Discord (e, no futuro,
+outros apps) por atalho global. **Toda a comunicação com o usuário e toda a interface em português do Brasil.**
+Estado atual: **v0.1.0** (veja `ROADMAP.md` para o que vem a seguir e `CHANGELOG.md` para o que existe).
+
+## Comandos
+```powershell
+dotnet build QuickTranslate.slnx          # compila tudo (TreatWarningsAsErrors = true)
+dotnet test tests/QuickTranslate.Tests    # 129 testes xUnit
+dotnet run --project src/QuickTranslate.App
+```
+Para rodar o app sem tocar nas configurações reais: `$env:QUICKTRANSLATE_DATA_DIR = "<pasta>"` antes de iniciar.
+A política de execução do PowerShell bloqueia arquivos `.ps1`: rode comandos inline (não altere a política).
+
+## Estrutura
+- `src/QuickTranslate.Core` (net10.0, **sem WPF**): motores de tradução, proteção de conteúdo, configurações,
+  segredos (DPAPI), hotkeys (parse), **fluxo** `OutgoingTranslationWorkflow` e as interfaces de Windows
+  (`IClipboardService`, `IKeyboardInput`, `IForegroundWindowService`, `IUserNotifier`, `IConsentPrompt`).
+- `src/QuickTranslate.App` (net10.0-windows, WPF + WinForms só para `NotifyIcon`): implementações Windows
+  (`Services/`), `Interop/NativeMethods.cs`, ViewModels, Views/Pages, `App.xaml.cs` (composition root manual).
+- `tests/QuickTranslate.Tests`: testa o Core com fakes (`Helpers/Fakes.cs`). A camada Windows é validada manualmente.
+- Detalhes: `docs/ARCHITECTURE.md`; decisões: `docs/DECISIONS.md`; testes: `docs/TESTING.md`.
+
+## Regras invioláveis (privacidade e segurança)
+1. **Nunca registrar conteúdo de mensagens** em log, exceção, notificação de diagnóstico ou teste. Só metadados.
+   Mensagens de `TranslationException` não podem conter o texto do usuário.
+2. **Nunca ler/enviar texto sem ação explícita do usuário** (atalho). Nada de hooks de teclado contínuos.
+3. **Nunca enviar texto a serviço externo sem consentimento por motor** (`ConsentedEngines`).
+4. **Nunca enviar a mensagem automaticamente** salvo no atalho "traduzir e enviar" (desativado por padrão).
+5. Verificar que a janela original continua ativa antes de colar/enviar. Respeitar a lista de aplicativos.
+6. Não modificar o Discord, não injetar código, não usar tokens/APIs privadas.
+7. **Não disfarçar o cliente** (User-Agent falso, rotação de IP etc.) para contornar limites de serviços:
+   usar espera/retry educado e mensagens claras. O Google não oficial pode devolver 429 — é esperado.
+8. Segredos só via `ISecretStore` (DPAPI), nunca em `settings.json`.
+9. Nada que exija administrador ou desative proteções do Windows.
+
+## Convenções
+- Nullable habilitado, warnings são erros. Idioma dos comentários/strings de UI: português do Brasil.
+- Novo motor = implementar `ITranslationEngine`, registrar em `App.xaml.cs`, testar com `StubHandler`/`FakeEngine`.
+- Nova configuração: propriedade em `AppSettings` + `Normalize()` + VM (`SetSetting`) + teste em `SettingsStoreTests`.
+- Em XAML/WPF: `System.Windows.Forms`/`System.Drawing` foram removidos dos usings implícitos (ambiguidade);
+  `System.IO` também não é implícito no WPF — importe explicitamente.
+- Antes de concluir um recurso: rodar build + testes; recursos da camada Windows dependem de validação manual
+  (documente em `docs/TESTING.md`).
+
+## Próximos passos (resumo do ROADMAP)
+v0.2.0: 2º/3º motor gratuito + UI de chaves, fallback real, tradução de mensagens recebidas com janela
+flutuante, comandos Linux/PowerShell em texto corrido. Pendente da 0.1.0: validar no Discord real.
+
+## Problemas conhecidos
+Ver `ROADMAP.md#problemas-conhecidos` (Google não oficial com 429 intermitente; UIPI com Discord elevado;
+backup de clipboard "melhor esforço"; WPF Fluent ainda experimental).

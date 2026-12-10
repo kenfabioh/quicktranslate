@@ -1,0 +1,39 @@
+<UserControl x:Class="QuickTranslate.App.Views.Pages.AdvancedPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:QuickTranslate.App.Controls" xmlns:pages="clr-namespace:QuickTranslate.App.Views.Pages">
+    <StackPanel>
+        <TextBlock Text="Configurações avançadas" Style="{StaticResource PageTitle}" />
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Comportamento" Style="{StaticResource CardTitle}" />
+                <CheckBox Content="Restaurar o conteúdo anterior da área de transferência após traduzir" IsChecked="{Binding RestoreClipboard}" Margin="0,8,0,0" />
+                <CheckBox Content="Traduzir somente o trecho selecionado, quando houver seleção" IsChecked="{Binding PreferSelection}" Margin="0,8,0,0" />
+                <TextBlock Style="{StaticResource Hint}" Margin="28,2,0,0"
+                           Text="Desligado: o campo de mensagem inteiro é traduzido (Ctrl+A). Ligado: a seleção é tentada primeiro, o que adiciona uma pequena espera quando não há seleção." />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="110" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Tempos e limites" Style="{StaticResource CardTitle}" Grid.ColumnSpan="2" Margin="0,0,0,10" />
+                <TextBlock Grid.Row="1" Text="Espera antes de restaurar a área de transferência, em ms (50–2000)" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,8" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PasteDelayMs, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,8" />
+                <TextBlock Grid.Row="2" Text="Tempo máximo para copiar o texto do aplicativo, em ms (100–3000)" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,8" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CopyTimeoutMs, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,8" />
+                <TextBlock Grid.Row="3" Text="Tempo máximo de espera do motor de tradução, em segundos (3–60)" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,8" />
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding RequestTimeoutSeconds, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,8" />
+                <TextBlock Grid.Row="4" Text="Tamanho máximo do texto, em caracteres (100–20000)" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding MaxTextLength, UpdateSourceTrigger=LostFocus}" />
+            </Grid>
+        </Border>
+
+        <Button Content="Restaurar padrões avançados" Command="{Binding RestoreDefaultsCommand}" HorizontalAlignment="Left" />
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,31 @@
+<UserControl x:Class="QuickTranslate.App.Views.Pages.GlossaryPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:QuickTranslate.App.Controls" xmlns:pages="clr-namespace:QuickTranslate.App.Views.Pages">
+    <StackPanel>
+        <TextBlock Text="Glossário" Style="{StaticResource PageTitle}" />
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Termos que não devem ser traduzidos" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="Nomes de produtos, siglas e jargão técnico. A comparação ignora maiúsculas e minúsculas e considera palavras inteiras. Além disso, links, menções, emojis, código, caminhos e IPs já são protegidos automaticamente." />
+                <ItemsControl ItemsSource="{Binding Terms}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,2">
+                                <Button DockPanel.Dock="Right" Content="Remover" Padding="10,3"
+                                        Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" />
+                                <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="14" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="0,14,0,0">
+                    <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddCommand}" Margin="8,0,0,0" Padding="14,5" IsDefault="False" />
+                    <TextBox Text="{Binding NewTerm, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Novo termo" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0"
+                           Text="Em breve (v0.3.0): traduções personalizadas por termo (ex.: sempre traduzir &quot;servidor&quot; como &quot;server&quot;)." />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,56 @@
+# Roadmap
+
+Legenda: ✅ feito · 🚧 parcial · ⏳ planejado
+
+## v0.1.0 — Fundação ✅
+- ✅ Estrutura, interface, primeiro motor gratuito, pt→en, atalho global, substituição no Discord
+- ✅ Configurações persistentes, bandeja, testes automatizados
+- ⚠️ **Depende de validação manual no Discord real** (veja [docs/TESTING.md](docs/TESTING.md#validação-manual-pendente))
+
+Adiantado da 0.2.0: proteção de conteúdo (URLs, menções, emojis, código, caminhos, IPs, arquivos, glossário simples)
+e infraestrutura de fallback entre motores (testada com motores falsos; só há um motor real).
+
+## v0.2.0 — Vários motores e mensagens recebidas ⏳
+- ⏳ Segundo e terceiro motores gratuitos (candidatos abaixo) e UI de chave de API (DPAPI)
+- ⏳ Fallback automático com mais de um motor real
+- ⏳ Tradução de mensagens recebidas: atalho que lê a seleção/área de transferência e traduz para o português
+- ⏳ Janela flutuante (sem roubar foco) com botão de copiar
+- 🚧 Preservação de conteúdo técnico: faltam **comandos Linux/PowerShell** em texto corrido (hoje só dentro de
+  crases/blocos de código)
+
+## v0.3.0 — Offline, glossário e perfis ⏳
+- ⏳ Tradução offline (Argos Translate e/ou Ollama com modelo ≤ 4B para 4 GB de VRAM)
+- ⏳ Glossário com tradução personalizada por termo (hoje só "não traduzir")
+- ⏳ Perfis por aplicativo (idiomas/motores/atalhos por processo)
+- ⏳ Detecção automática de idioma de ponta a ponta (o motor Google já devolve o idioma detectado)
+
+## v0.4.0 — Distribuição ⏳
+- ⏳ Instalador (MSIX ou Inno Setup; sem exigir administrador)
+- ⏳ Atualizações (verificação de versão, download com hash)
+- ⏳ Otimização de desempenho (ReadyToRun/trimming, tempo de inicialização, memória)
+- ⏳ Testes de integração automatizados da camada Windows (hotkey, clipboard, SendInput) em alvo controlado
+
+## Avaliação de motores (resumo; detalhes em docs/DECISIONS.md, ADR-004)
+| Motor | Gratuito sem cartão? | Situação |
+|---|---|---|
+| Google (endpoint não oficial) | Sim, sem chave | **Implementado.** Sem termos/limites publicados; 429 intermitente observado |
+| DeepL API Free | 500 mil car./mês | v0.2.0 candidato; exige cadastro e chave (cartão: confirmar no cadastro) |
+| LibreTranslate | Só instância própria | Instância pública exige chave paga; self-hosted (AGPLv3) gratuito |
+| Microsoft Translator (Azure F0) | 2 mi car./mês | Exige conta Azure (cartão provável); endpoint do Edge é não oficial e foi descartado |
+| Argos Translate | Sim, offline | v0.3.0; Python; licença MIT/CC0; manutenção incerta em 2026 |
+| Ollama (local) | Sim | v0.3.0; não instalado na máquina; 4 GB de VRAM → modelos ≤ 4B (ex.: gemma3:4b) |
+
+## Problemas conhecidos
+1. **Google não oficial pode limitar (HTTP 429) ou mudar sem aviso.** Mitigação: tentativas com espera;
+   fallback chega com o segundo motor (0.2.0).
+2. **Discord em modo administrador**: o Windows (UIPI) bloqueia teclas simuladas por um app sem privilégios.
+   O app avisa quando `SendInput` falha; execute ambos no mesmo nível.
+3. **Backup da área de transferência é "o melhor possível"**: formatos privados de renderização tardia
+   (ex.: alguns dados de Office) podem não ser restaurados.
+4. **Em terminais**, `Ctrl+C` interrompe processos; por isso o app só atua em aplicativos da lista permitida.
+5. Se outro programa monitora/segura a área de transferência, a captura pode demorar até o limite configurado
+   (padrão 700 ms) e falhar com "não há texto".
+6. O tema Fluent nativo do WPF ainda é marcado como experimental no .NET 10 (`WPF0001` suprimido).
+7. Atalhos `Ctrl+Alt+<letra>` equivalem a `AltGr+<letra>` em alguns teclados; o padrão `T` não produz caractere
+   no ABNT2, mas conflitos são sinalizados na tela de Atalhos.
+7. A barra de título nativa segue o tema do Windows, não o escolhido no app (ex.: app claro com Windows escuro).

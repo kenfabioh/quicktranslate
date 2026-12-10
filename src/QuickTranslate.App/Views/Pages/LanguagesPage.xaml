@@ -1,0 +1,37 @@
+<UserControl x:Class="QuickTranslate.App.Views.Pages.LanguagesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:QuickTranslate.App.Controls" xmlns:pages="clr-namespace:QuickTranslate.App.Views.Pages">
+    <StackPanel>
+        <TextBlock Text="Idiomas" Style="{StaticResource PageTitle}" />
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Mensagens que você escreve" Style="{StaticResource CardTitle}" />
+                <TextBlock Text="O texto do campo de mensagem é traduzido do idioma de origem para o idioma de destino." Style="{StaticResource Hint}" Margin="0,0,0,12" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Eu escrevo em" VerticalAlignment="Center" Margin="0,0,18,10" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Sources}" SelectedItem="{Binding OutgoingSource}" DisplayMemberPath="Name"
+                              MinWidth="260" HorizontalAlignment="Left" Margin="0,0,0,10" AutomationProperties.Name="Idioma de origem" />
+                    <TextBlock Grid.Row="1" Text="Traduzir para" VerticalAlignment="Center" Margin="0,0,18,0" />
+                    <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Targets}" SelectedItem="{Binding OutgoingTarget}" DisplayMemberPath="Name"
+                              MinWidth="260" HorizontalAlignment="Left" AutomationProperties.Name="Idioma de destino" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Mensagens que você recebe" Style="{StaticResource CardTitle}" />
+                <TextBlock Text="Idioma para o qual as mensagens recebidas serão traduzidas. A tradução de mensagens recebidas chega na versão 0.2.0; a escolha já fica salva." Style="{StaticResource Hint}" Margin="0,0,0,12" />
+                <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding IncomingTarget}" DisplayMemberPath="Name"
+                          MinWidth="260" HorizontalAlignment="Left" AutomationProperties.Name="Idioma das mensagens recebidas" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

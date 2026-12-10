@@ -1,0 +1,31 @@
+# Build
+bin/
+obj/
+publish/
+artifacts/
+*.nupkg
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Testes e cobertura
+TestResults/
+coverage/
+*.trx
+
+# Dados locais do app (nunca versionar)
+settings.json
+secrets.dat
+*.log
+*.corrompido
+
+# Claude Code (configuração local)
+.claude/settings.local.json
+
+# Windows
+Thumbs.db
+Desktop.ini

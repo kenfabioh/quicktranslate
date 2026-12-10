@@ -1,0 +1,42 @@
+<UserControl x:Class="QuickTranslate.App.Views.Pages.EnginesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:QuickTranslate.App.Controls" xmlns:pages="clr-namespace:QuickTranslate.App.Views.Pages">
+    <StackPanel>
+        <TextBlock Text="Motores de tradução" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{Binding Explanation}" Style="{StaticResource Hint}" Margin="0,-8,0,14" />
+
+        <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="&#xE70E;" FontFamily="Segoe MDL2 Assets" Command="{Binding MoveUpCommand}" ToolTip="Mover para cima (maior prioridade)"
+                                            AutomationProperties.Name="Mover para cima" Width="34" Margin="0,0,4,0" />
+                                    <Button Content="&#xE70D;" FontFamily="Segoe MDL2 Assets" Command="{Binding MoveDownCommand}" ToolTip="Mover para baixo"
+                                            AutomationProperties.Name="Mover para baixo" Width="34" />
+                                </StackPanel>
+                                <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" />
+                                </CheckBox>
+                            </DockPanel>
+                            <TextBlock Text="{Binding Kind}" Margin="28,4,0,0" FontWeight="SemiBold" Opacity="0.85" />
+                            <TextBlock Text="{Binding PrivacyNote}" Style="{StaticResource Hint}" Margin="28,4,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="28,12,0,0">
+                                <Button Content="Testar motor" Command="{Binding TestCommand}" IsEnabled="{Binding IsTesting, Converter={x:Static pages:InverseBoolConverter.Instance}}" />
+                                <TextBlock Text="{Binding TestResult}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" MaxWidth="480" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Outros motores" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="Planejados: Microsoft Translator, DeepL API Free, LibreTranslate (instância própria), Argos Translate e Ollama (modelos locais). Veja o ROADMAP." />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

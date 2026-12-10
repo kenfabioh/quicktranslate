@@ -1,0 +1,32 @@
+<UserControl x:Class="QuickTranslate.App.Views.Pages.HotkeysPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:QuickTranslate.App.Controls" xmlns:pages="clr-namespace:QuickTranslate.App.Views.Pages">
+    <StackPanel>
+        <TextBlock Text="Atalhos" Style="{StaticResource PageTitle}" />
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Traduzir e revisar" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="Traduz o texto do campo de mensagem e o substitui pela tradução. Nada é enviado: você revisa e envia." />
+                <ctl:HotkeyBox Gesture="{Binding TranslateReplace, Mode=TwoWay}" HorizontalAlignment="Left" AutomationProperties.Name="Atalho de traduzir" />
+                <TextBlock Text="{Binding TranslateReplaceStatus}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Traduzir e enviar" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="Traduz, cola e pressiona Enter para enviar. A mensagem sai sem revisão: use com cuidado. Desativado por padrão." />
+                <CheckBox Content="Ativar atalho de traduzir e enviar" IsChecked="{Binding TranslateAndSendEnabled}" Margin="0,0,0,10" />
+                <ctl:HotkeyBox Gesture="{Binding TranslateAndSend, Mode=TwoWay}" HorizontalAlignment="Left"
+                               IsEnabled="{Binding TranslateAndSendEnabled}" AutomationProperties.Name="Atalho de traduzir e enviar" />
+                <TextBlock Text="{Binding TranslateAndSendStatus}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="Clique na caixa e pressione a combinação desejada (ao menos um entre Ctrl, Alt, Shift ou Win, mais uma tecla)." Style="{StaticResource Hint}" />
+        <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}"
+                   Visibility="{Binding Error, Converter={x:Static pages:NullToVisibilityConverter.Instance}}" />
+        <Button Content="Restaurar atalhos padrão" Command="{Binding RestoreDefaultsCommand}" Margin="0,14,0,0" HorizontalAlignment="Left" />
+    </StackPanel>
+</UserControl>

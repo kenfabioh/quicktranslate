@@ -1,0 +1,17 @@
+<Window x:Class="QuickTranslate.App.Views.ConsentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Autorizar envio de texto" Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="True">
+    <StackPanel Margin="24">
+        <TextBlock Text="Autorizar envio de texto a um serviço externo" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="EngineText" Margin="0,14,0,0" TextWrapping="Wrap" />
+        <TextBlock x:Name="NoteText" Margin="0,10,0,0" TextWrapping="Wrap" Opacity="0.8" />
+        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Opacity="0.8"
+                   Text="O QuickTranslate só envia texto quando você aciona o atalho. Você pode revogar esta autorização a qualquer momento em Privacidade." />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Não autorizar" Padding="16,6" Margin="0,0,8,0" IsCancel="True" Click="OnDeny" />
+            <Button Content="Autorizar e traduzir" Padding="16,6" IsDefault="True" Click="OnAllow" />
+        </StackPanel>
+    </StackPanel>
+</Window>

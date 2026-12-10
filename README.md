@@ -1,0 +1,62 @@
+# QuickTranslate
+
+Traduza o que você escreve **sem sair do Discord**: escreva em português, aperte um atalho global e o texto do
+campo de mensagem é substituído pela tradução em inglês. Você revisa e envia.
+
+- Funciona **ao lado** do aplicativo oficial: não modifica arquivos, não injeta código, não usa tokens nem APIs
+  privadas, não é self-bot.
+- Só lê o texto **quando você aciona o atalho** (não monitora o teclado).
+- Preserva links, menções, emojis, código, caminhos, IPs e nomes de arquivo.
+- Gratuito: nenhum motor exige assinatura, cartão ou API paga.
+- Interface e mensagens em português do Brasil.
+
+> Status: **v0.1.0**. Veja o [ROADMAP](ROADMAP.md) e o [CHANGELOG](CHANGELOG.md).
+
+## Requisitos
+- Windows 10/11 (x64)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) para compilar (ou o Runtime Desktop 10 para executar)
+
+## Compilar, testar e executar
+```powershell
+dotnet build QuickTranslate.slnx
+dotnet test tests/QuickTranslate.Tests
+dotnet run --project src/QuickTranslate.App
+```
+O executável fica em `src/QuickTranslate.App/bin/<Configuração>/net10.0-windows/QuickTranslate.exe`.
+
+## Como usar
+1. Abra o QuickTranslate (ele fica na bandeja do sistema; clique no ícone para abrir as configurações).
+2. No Discord, escreva a mensagem em português no campo de texto.
+3. Pressione **`Ctrl+Alt+T`**. Na primeira vez, autorize o envio do texto ao Google Tradutor.
+4. O campo passa a conter a tradução. Revise e pressione Enter.
+
+Opcional: ative **Traduzir e enviar** (`Ctrl+Alt+Enter`) em *Atalhos*. Ele envia a mensagem sem revisão.
+
+Por padrão os atalhos só funcionam no Discord (`Discord`, `DiscordPTB`, `DiscordCanary`); adicione outros em *Aplicativos*.
+
+## Configurações
+Tudo é salvo automaticamente em `%APPDATA%\QuickTranslate\`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `settings.json` | Preferências (sem segredos) |
+| `secrets.dat` | Chaves de API protegidas com Windows DPAPI (futuro) |
+| `quicktranslate.log` | Log local **somente com metadados** (nunca o texto das mensagens) |
+
+Defina `QUICKTRANSLATE_DATA_DIR` para usar outra pasta (modo portátil/testes).
+
+## Privacidade (resumo)
+- O texto só sai do computador por **ação sua** (atalho) e **depois da sua autorização** para aquele motor.
+- Nada é armazenado: nem mensagens, nem histórico. A área de transferência é restaurada após cada tradução e o
+  texto temporário é marcado para não entrar no histórico do Windows (Win+V).
+- O Google Tradutor usado aqui é um **endpoint público não oficial**: o Google pode registrar o conteúdo e não
+  há garantia de disponibilidade. Veja [docs/DECISIONS.md](docs/DECISIONS.md) (ADR-004).
+
+## Documentação
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — camadas, fluxos e modelo de threads
+- [docs/DECISIONS.md](docs/DECISIONS.md) — decisões técnicas e avaliação de motores
+- [docs/TESTING.md](docs/TESTING.md) — estratégia de testes e validação manual
+- [CLAUDE.md](CLAUDE.md) — contexto para sessões de desenvolvimento assistidas por IA
+
+## Licença
+[MIT](LICENSE). O QuickTranslate não é afiliado ao Discord Inc., Google LLC ou outros serviços citados.

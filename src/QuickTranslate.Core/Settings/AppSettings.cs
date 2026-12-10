@@ -1,0 +1,137 @@
+using System.Text.Json.Serialization;
+using QuickTranslate.Core.Hotkeys;
+
+namespace QuickTranslate.Core.Settings;
+
+public enum ThemeMode
+{
+    System,
+    Light,
+    Dark,
+}
+
+/// <summary>Configurações persistidas em JSON (%APPDATA%\QuickTranslate\settings.json). Nunca contém segredos.</summary>
+public sealed class AppSettings
+{
+    public const int CurrentSchemaVersion = 1;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+    public GeneralSettings General { get; set; } = new();
+    public LanguageSettings Languages { get; set; } = new();
+    public List<EngineEntry> Engines { get; set; } = new() { new EngineEntry(Translation.GoogleTranslateEngine.EngineId, true) };
+    public HotkeySettings Hotkeys { get; set; } = new();
+    public AppsSettings Apps { get; set; } = new();
+    public GlossarySettings Glossary { get; set; } = new();
+    public PrivacySettings Privacy { get; set; } = new();
+    public AdvancedSettings Advanced { get; set; } = new();
+
+    /// <summary>Corrige valores nulos/inválidos (arquivo editado à mão ou de versão antiga).</summary>
+    public void Normalize()
+    {
+        General ??= new();
+        Languages ??= new();
+        Hotkeys ??= new();
+        Apps ??= new();
+        Glossary ??= new();
+        Privacy ??= new();
+        Advanced ??= new();
+        Engines ??= new();
+        Apps.AllowedProcesses ??= new();
+        Glossary.ProtectedTerms ??= new();
+        Privacy.ConsentedEngines ??= new();
+
+        if (string.IsNullOrWhiteSpace(Languages.OutgoingSource)) Languages.OutgoingSource = "pt";
+        if (string.IsNullOrWhiteSpace(Languages.OutgoingTarget)) Languages.OutgoingTarget = "en";
+        if (string.IsNullOrWhiteSpace(Languages.IncomingTarget)) Languages.IncomingTarget = "pt";
+
+        if (!HotkeyGesture.TryParse(Hotkeys.TranslateReplace, out _)) Hotkeys.TranslateReplace = HotkeySettings.DefaultTranslateReplace;
+        if (!HotkeyGesture.TryParse(Hotkeys.TranslateAndSend, out _)) Hotkeys.TranslateAndSend = HotkeySettings.DefaultTranslateAndSend;
+
+        Advanced.PasteDelayMs = Math.Clamp(Advanced.PasteDelayMs, 50, 2000);
+        Advanced.CopyTimeoutMs = Math.Clamp(Advanced.CopyTimeoutMs, 100, 3000);
+        Advanced.RequestTimeoutSeconds = Math.Clamp(Advanced.RequestTimeoutSeconds, 3, 60);
+        Advanced.MaxTextLength = Math.Clamp(Advanced.MaxTextLength, 100, 20000);
+
+        Apps.AllowedProcesses = Apps.AllowedProcesses
+            .Select(NormalizeProcessName).Where(p => p.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        Glossary.ProtectedTerms = Glossary.ProtectedTerms
+            .Select(t => t?.Trim() ?? string.Empty).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        // Garante que o motor padrão exista na lista (arquivo antigo/vazio).
+        if (Engines.Count == 0) Engines.Add(new EngineEntry(Translation.GoogleTranslateEngine.EngineId, true));
+    }
+
+    public static string NormalizeProcessName(string? name)
+    {
+        var n = (name ?? string.Empty).Trim();
+        if (n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) n = n[..^4];
+        return n;
+    }
+}
+
+public sealed class GeneralSettings
+{
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public ThemeMode Theme { get; set; } = ThemeMode.System;
+    public bool StartWithWindows { get; set; }
+    public bool StartMinimized { get; set; }
+    /// <summary>Fechar a janela envia o app para a bandeja em vez de encerrá-lo.</summary>
+    public bool CloseToTray { get; set; } = true;
+    public bool ShowStatusOverlay { get; set; } = true;
+}
+
+public sealed class LanguageSettings
+{
+    /// <summary>Idioma em que o usuário escreve ("auto" detecta).</summary>
+    public string OutgoingSource { get; set; } = "pt";
+    public string OutgoingTarget { get; set; } = "en";
+    /// <summary>Idioma-alvo da tradução de mensagens recebidas (v0.2.0).</summary>
+    public string IncomingTarget { get; set; } = "pt";
+}
+
+public sealed record EngineEntry(string Id, bool Enabled);
+
+public sealed class HotkeySettings
+{
+    public const string DefaultTranslateReplace = "Ctrl+Alt+T";
+    public const string DefaultTranslateAndSend = "Ctrl+Alt+Enter";
+
+    public string TranslateReplace { get; set; } = DefaultTranslateReplace;
+    /// <summary>Traduz e pressiona Enter. Desligado por padrão: o usuário precisa ativar explicitamente.</summary>
+    public bool TranslateAndSendEnabled { get; set; }
+    public string TranslateAndSend { get; set; } = DefaultTranslateAndSend;
+}
+
+public sealed class AppsSettings
+{
+    /// <summary>Se verdadeiro, os atalhos só funcionam quando um dos aplicativos abaixo está em primeiro plano.</summary>
+    public bool RestrictToApps { get; set; } = true;
+
+    /// <summary>Nomes de processo (sem ".exe").</summary>
+    public List<string> AllowedProcesses { get; set; } = new() { "Discord", "DiscordPTB", "DiscordCanary" };
+}
+
+public sealed class GlossarySettings
+{
+    /// <summary>Termos que nunca devem ser traduzidos (nomes de produtos, jargão técnico).</summary>
+    public List<string> ProtectedTerms { get; set; } = new();
+}
+
+public sealed class PrivacySettings
+{
+    /// <summary>Ids dos motores externos para os quais o usuário autorizou o envio de texto.</summary>
+    public List<string> ConsentedEngines { get; set; } = new();
+}
+
+public sealed class AdvancedSettings
+{
+    public bool RestoreClipboard { get; set; } = true;
+    /// <summary>Se verdadeiro, traduz somente a seleção atual (quando houver); caso contrário, o campo inteiro.</summary>
+    public bool PreferSelection { get; set; }
+    public int PasteDelayMs { get; set; } = 250;
+    public int CopyTimeoutMs { get; set; } = 700;
+    public int RequestTimeoutSeconds { get; set; } = 12;
+    public int MaxTextLength { get; set; } = 4000;
+    /// <summary>Log local apenas com metadados (nunca o conteúdo das mensagens).</summary>
+    public bool DiagnosticLog { get; set; } = true;
+}
