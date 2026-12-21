@@ -3,6 +3,32 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] — 2026-12-21
+
+Distribuição: instalador por usuário, verificação de atualizações com hash, memória em repouso e testes de integração.
+
+### Adicionado
+- **Instalador `Setup.exe`** (projeto `QuickTranslate.Setup`, arquivo único com o pacote embutido): instalação **por usuário, sem
+  administrador**, em `%LOCALAPPDATA%\Programs\QuickTranslate`. Cria atalho no Menu Iniciar (e na área de trabalho, opcional)
+  e a entrada em *Aplicativos instalados*; atualiza por cima de uma versão existente com reversão em caso de falha;
+  recusa pastas perigosas (raiz do disco, Windows, perfil) e pacotes com caminhos maliciosos (zip slip); não instala com o
+  app aberto. Desinstalação pelo próprio `Setup.exe /uninstall` (mantém suas configurações, a menos que você marque remover).
+  Modo silencioso: `/silent`, `/dir=<pasta>`, `/desktop`, `/uninstall`, `/removedata`.
+- **Atualizações** (Sobre → Atualizações): opcional, só ao clicar. Baixa um manifesto JSON (HTTPS) com versão, URL e SHA-256,
+  compara versões, baixa o instalador e confere o hash (arquivo descartado se não bater). Nunca executa nada sozinho.
+  Endereço vazio por padrão: sem endereço, nada é consultado.
+- **Memória em repouso**: quando o app fica na bandeja, o conjunto de trabalho cai de ~108 MB para ~5–7 MB (`MemoryTrimmer`,
+  executado alguns segundos depois de esconder a janela ou de uma tradução).
+- Testes de integração da camada Windows (`tests/.../Integration`): `RegisterHotKey` real (registro, conflito, liberação,
+  `WM_HOTKEY`), área de transferência real (texto, exclusão do histórico, backup/restauração, espera), criação de atalho `.lnk`.
+- 47 novos testes (270 no total).
+
+### Alterado
+- `dotnet publish -r win-x64` gera binários ReadyToRun.
+
+### Não implementado (decisão registrada)
+- Instalador MSIX/Inno Setup/WiX, assinatura de código e *trimming* — veja ADR-018 a ADR-020.
+
 ## [0.3.0] — 2026-12-21
 
 Offline, glossário com traduções fixas, perfis por aplicativo e detecção de idioma.

@@ -4,7 +4,7 @@
 ```powershell
 dotnet test tests/QuickTranslate.Tests
 ```
-Estado em v0.3.0: **223 testes, todos passando** (xUnit 2.9, `net10.0-windows`; sem bibliotecas de mock — apenas fakes em `Helpers/Fakes.cs`).
+Estado em v0.4.0: **270 testes, todos passando** (xUnit 2.9, `net10.0-windows`; sem bibliotecas de mock — apenas fakes em `Helpers/Fakes.cs`).
 
 ## O que é coberto automaticamente (Core)
 | Área | Arquivo | O que verifica |
@@ -17,6 +17,9 @@ Estado em v0.3.0: **223 testes, todos passando** (xUnit 2.9, `net10.0-windows`; 
 | Comandos de shell | `CommandProtectionTests` | Linux/PowerShell em texto corrido, linhas com prompt, comando com URL, crases, vários comandos, e prosa comum que **não** deve ser protegida |
 | Mensagens recebidas | `IncomingWorkflowTests` | Seleção vs. área de transferência, auto-detecção, não escreve no app, restaura clipboard, app não permitido, consentimento, limite de tamanho, conteúdo técnico preservado, log sem conteúdo |
 | DeepL / LibreTranslate | `DeepLEngineTests`, `LibreTranslateEngineTests`, `ConfigurableEngineFallbackTests` | Requisições (POST/JSON, cabeçalho, texto fora da URL), mapeamento de idiomas, erros HTTP sem vazar texto, loopback = local, motor não configurado ignorado, fallback entre motores |
+| Atualizações | `UpdateCheckerTests` | Sem URL = nenhuma requisição, só HTTPS, comparação semântica (0.10 > 0.9), manifestos inválidos, erros de rede, hash conferido, divergência apaga o arquivo, nome fixo (sem path traversal), progresso |
+| Instalador (lógica) | `InstallEngineTests` | Instala, atalhos, entrada de desinstalação, atualização por cima, recusa app aberto, zip slip, pacote incompleto mantém a versão anterior, pastas perigosas, desinstalação (mantém/remove dados) |
+| Integração Windows | `WindowsLayerIntegrationTests` | `RegisterHotKey` real (conflito, liberação, `WM_HOTKEY`), clipboard real (exclusão do histórico, backup/restauração, espera), atalho `.lnk` real |
 | Glossário personalizado | `GlossaryTranslationTests` | Substituição após restaurar, caixa, palavras inteiras, termo mais longo vence, entradas adjacentes, código/URL intactos, tradução por segmentos, texto só com o termo, normalização |
 | Perfis e detecção | `ProfileAndDetectionTests` | Perfil por app (idiomas e motor preferido), fluxo usa o perfil, auto-detect = destino não altera o texto, mensagem recebida já no idioma não abre janela, idiomas com região, ida-e-volta dos perfis |
 | Ollama | `OllamaEngineTests` | Requisição `/api/chat` e prompt, auto-detect no prompt, loopback = local, sem modelo = não configurado, erros sem vazar texto, resposta vazia/inválida, marcadores perdidos → segmentos |
@@ -85,3 +88,23 @@ Alvo: janela própria com `RichTextBox` (processo `powershell`, liberado só via
 3. Perfil: criar perfil para `Discord` com destino "Espanhol" e confirmar a troca de idioma só nesse aplicativo.
 4. Origem "Detectar automaticamente" + texto já em inglês (destino inglês) → aviso, campo intacto.
 5. Mensagem recebida já em português → aviso "já está em Português", sem janela.
+
+## Verificação da v0.4.0 (2026-12-21)
+- ✅ 270 testes (47 novos), incluindo integração com o Windows real. Os testes de clipboard salvam e restauram o conteúdo; os de hotkey usam Ctrl+Alt+Shift+F24 e não enviam teclas.
+- ✅ `Setup.exe` publicado (arquivo único, ~1 MB): instalação silenciosa em pasta de teste → arquivos, atalho no Menu Iniciar/área de trabalho (alvo correto), entrada em *Aplicativos instalados* (`UninstallString`), app instalado inicia; desinstalar com o app aberto é recusado (exit 1); desinstalação remove pasta, atalhos e registro e **preserva** as configurações.
+- ✅ Janela do Setup abre e expõe os campos (verificado por UI Automation).
+- ⚠️ Não validado: clicar nos botões do Setup (assistente com interface), a página Sobre → Atualizações com um manifesto real (não há servidor), SmartScreen com um `Setup.exe` baixado, execução em outra máquina/usuário.
+- ⚠️ `SendInput` (Ctrl+C/V) continua validado só manualmente no Discord real (não é seguro automatizar em janelas do usuário).
+
+### Como gerar e testar o instalador
+```powershell
+dotnet publish src/QuickTranslate.Setup -c Release -r win-x64 --self-contained false -p:BuildPayload=true -p:PublishSingleFile=true -o artifacts/setup
+$env:QUICKTRANSLATE_DATA_DIR = "$env:TEMP\qt-dados"   # isola as configurações do teste
+artifacts\setup\Setup.exe /silent /dir="$env:TEMP\qt-instalado" /desktop
+artifacts\setup\Setup.exe /silent /uninstall   # (use o Setup.exe da pasta instalada)
+```
+
+### Pendente de validação manual (0.4.0)
+1. Executar `Setup.exe` com interface (instalar, abrir ao concluir, desinstalar pelo *Aplicativos instalados*).
+2. Publicar um `update.json` (HTTPS) de teste e usar Sobre → Atualizações (verificar, baixar, hash divergente).
+3. Reiniciar o Windows com "iniciar com o Windows" ativo na instalação por usuário.

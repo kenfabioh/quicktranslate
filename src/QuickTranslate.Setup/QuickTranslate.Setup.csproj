@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>QuickTranslate.Setup</RootNamespace>
+    <AssemblyName>Setup</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\QuickTranslate.App\Assets\QuickTranslate.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <SatelliteResourceLanguages>pt-BR;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <ProjectReference Include="..\QuickTranslate.Core\QuickTranslate.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Empacotamento (veja docs/ARCHITECTURE.md): dotnet publish src/QuickTranslate.Setup -c Release -r win-x64 -p:BuildPayload=true
+    publica o aplicativo, compacta em payload.zip e embute o pacote neste Setup.exe (arquivo único).
+  -->
+  <PropertyGroup>
+    <PayloadDir>$(MSBuildProjectDirectory)\obj\payload\</PayloadDir>
+    <PayloadZip>$(MSBuildProjectDirectory)\obj\payload.zip</PayloadZip>
+  </PropertyGroup>
+
+  <Target Name="BuildPayload" BeforeTargets="AssignTargetPaths" Condition="'$(BuildPayload)' == 'true'">
+    <RemoveDir Directories="$(PayloadDir)" />
+    <Delete Files="$(PayloadZip)" />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectDirectory)\..\QuickTranslate.App\QuickTranslate.App.csproj&quot; -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=true -o &quot;$(PayloadDir)&quot;" />
+    <ItemGroup>
+      <PayloadFilesToDelete Include="$(PayloadDir)*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(PayloadFilesToDelete)" />
+    <ZipDirectory SourceDirectory="$(PayloadDir)" DestinationFile="$(PayloadZip)" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="QuickTranslate.Tests" />
+  </ItemGroup>
+
+</Project>

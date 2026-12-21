@@ -65,3 +65,10 @@ Texto sem letras fora de trechos protegidos não é enviado a nenhum motor.
 3. Registrar em `App.Compose` (`new TranslationService(new ITranslationEngine[] { ... })`).
 4. A UI de Motores/Privacidade lista o novo motor automaticamente; chaves vão para `ISecretStore`.
 5. Testes com `StubHandler` (HTTP) e/ou `FakeEngine`.
+
+## Distribuição (v0.4.0)
+- `src/QuickTranslate.Setup` (net10.0-windows, WPF): `Setup.exe` único; o pacote do app (`payload.zip`) é embutido no build com
+  `-p:BuildPayload=true`. A lógica é `Core/Installation/InstallEngine` (extração segura, troca com reversão, desinstalação) sobre
+  `IInstallEnvironment`; a implementação Windows (`WindowsInstallEnvironment`: atalhos via WScript.Shell, HKCU) fica no Setup.
+- `Core/Updates/UpdateChecker`: manifesto JSON HTTPS → comparação de versões → download com SHA-256. Só por clique em Sobre.
+- `App/Services/MemoryTrimmer`: GC + `EmptyWorkingSet` quando o app está em repouso na bandeja.

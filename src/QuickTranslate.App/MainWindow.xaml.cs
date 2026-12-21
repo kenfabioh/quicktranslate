@@ -13,6 +13,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = viewModel;
         _closeToTray = closeToTray;
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible) Services.MemoryTrimmer.Schedule();
+        };
     }
 
     /// <summary>Quando verdadeiro, fechar a janela encerra o aplicativo de fato.</summary>

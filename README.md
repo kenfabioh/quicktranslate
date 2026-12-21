@@ -10,7 +10,7 @@ campo de mensagem é substituído pela tradução em inglês. Você revisa e env
 - Gratuito: nenhum motor exige assinatura, cartão ou API paga.
 - Interface e mensagens em português do Brasil.
 
-> Status: **v0.3.0**. Veja o [ROADMAP](ROADMAP.md) e o [CHANGELOG](CHANGELOG.md).
+> Status: **v0.4.0**. Veja o [ROADMAP](ROADMAP.md) e o [CHANGELOG](CHANGELOG.md).
 
 ## Requisitos
 - Windows 10/11 (x64)
@@ -70,3 +70,8 @@ Defina `QUICKTRANSLATE_DATA_DIR` para usar outra pasta (modo portátil/testes).
 
 ## Licença
 [MIT](LICENSE). O QuickTranslate não é afiliado ao Discord Inc., Google LLC ou outros serviços citados.
+
+## Instalação
+Gere o instalador com `dotnet publish src/QuickTranslate.Setup -c Release -r win-x64 --self-contained false -p:BuildPayload=true -p:PublishSingleFile=true`
+e execute `Setup.exe` (instala só para o seu usuário, sem administrador; requer o .NET 10 Desktop Runtime).
+Em *Sobre → Atualizações* você pode, opcionalmente, informar a URL de um manifesto para verificar novas versões (só ao clicar; o download é conferido por SHA-256).

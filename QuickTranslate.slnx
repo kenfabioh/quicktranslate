@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/QuickTranslate.App/QuickTranslate.App.csproj" />
     <Project Path="src/QuickTranslate.Core/QuickTranslate.Core.csproj" />
+    <Project Path="src/QuickTranslate.Setup/QuickTranslate.Setup.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/QuickTranslate.Tests/QuickTranslate.Tests.csproj" />

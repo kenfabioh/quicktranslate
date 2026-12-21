@@ -1,0 +1,40 @@
+<Window x:Class="QuickTranslate.Setup.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuickTranslate — Instalação" Width="520" Height="360" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock x:Name="TitleText" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock x:Name="SubtitleText" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.8" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,18,0,0" x:Name="OptionsPanel">
+            <StackPanel x:Name="InstallOptions">
+                <TextBlock Text="Pasta de instalação" />
+                <TextBox x:Name="DirectoryBox" Margin="0,4,0,0" AutomationProperties.Name="Pasta de instalação" />
+                <CheckBox x:Name="DesktopCheck" Content="Criar atalho na área de trabalho" Margin="0,12,0,0" />
+                <CheckBox x:Name="LaunchCheck" Content="Abrir o QuickTranslate ao concluir" IsChecked="True" Margin="0,6,0,0" />
+                <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" Opacity="0.7"
+                           Text="Instalação apenas para o seu usuário: não exige administrador e não altera configurações do Windows além do atalho e da entrada em Aplicativos instalados." />
+            </StackPanel>
+            <StackPanel x:Name="UninstallOptions" Visibility="Collapsed">
+                <CheckBox x:Name="RemoveDataCheck" Content="Remover também minhas configurações, glossário e chaves salvas" />
+                <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" Opacity="0.7"
+                           Text="Se você não marcar, suas configurações são mantidas para uma futura reinstalação." />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,14,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="PrimaryButton" Content="Instalar" MinWidth="110" Padding="12,6" Click="OnPrimary" IsDefault="True" />
+            <Button x:Name="CloseButton" Content="Cancelar" MinWidth="90" Padding="12,6" Margin="8,0,0,0" Click="OnClose" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -23,6 +23,25 @@
             </StackPanel>
         </Border>
 
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Atualizações" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="Opcional e só quando você clicar: o app baixa um pequeno manifesto do endereço abaixo (sem enviar nenhum dado seu) e compara versões. O instalador baixado é conferido por SHA-256 e nunca é executado automaticamente. O hash garante integridade, não autoria: use apenas um endereço em que você confie." />
+                <TextBlock Text="Endereço do manifesto (HTTPS)" />
+                <TextBox Text="{Binding FeedUrl, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Endereço do manifesto de atualizações" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Verificar atualizações" Command="{Binding CheckCommand}" />
+                    <Button Content="Baixar e conferir" Command="{Binding DownloadCommand}" Margin="8,0,0,0" />
+                    <Button Content="Abrir instalador" Command="{Binding OpenInstallerCommand}" Margin="8,0,0,0" />
+                </StackPanel>
+                <ProgressBar Value="{Binding DownloadProgress, Mode=OneWay}" Maximum="1" Height="6" Margin="0,10,0,0"
+                             Visibility="{Binding IsBusy, Converter={x:Static pages:BoolToVisibilityConverter.Instance}}" />
+                <TextBlock Text="{Binding UpdateMessage}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Visibility="{Binding UpdateMessage, Converter={x:Static pages:NullToVisibilityConverter.Instance}}" />
+            </StackPanel>
+        </Border>
+
         <TextBlock Style="{StaticResource Hint}"
                    Text="O QuickTranslate é independente e não é afiliado ao Discord Inc., Google LLC ou a qualquer outro serviço citado. Não modifica nem injeta código em nenhum aplicativo." />
     </StackPanel>

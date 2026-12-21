@@ -27,11 +27,17 @@ e infraestrutura de fallback entre motores (testada com motores falsos; só há 
 - ⚠️ O Ollama não está instalado nesta máquina: o motor foi testado só com HTTP simulado. Falta avaliar qualidade/velocidade
   de modelos reais (gemma3:4b, Phi-4 Mini) em pt↔en com a GTX 1650 e a fidelidade aos marcadores `[[QTn]]`.
 
-## v0.4.0 — Distribuição ⏳
-- ⏳ Instalador (MSIX ou Inno Setup; sem exigir administrador)
-- ⏳ Atualizações (verificação de versão, download com hash)
-- ⏳ Otimização de desempenho (ReadyToRun/trimming, tempo de inicialização, memória)
-- ⏳ Testes de integração automatizados da camada Windows (hotkey, clipboard, SendInput) em alvo controlado
+## v0.4.0 — Distribuição ✅ (falta validação manual do Setup.exe com interface)
+- ✅ Instalador por usuário (`Setup.exe` próprio; sem administrador) — ADR-018
+- ✅ Atualizações: manifesto HTTPS + download com SHA-256, sem execução automática — ADR-019
+- ✅ Desempenho: memória em repouso ~108 MB → ~5–7 MB (conjunto de trabalho); ReadyToRun no `publish` — ADR-020
+- ✅ Testes de integração da camada Windows (hotkey, clipboard, atalhos); `SendInput` real não é automatizado (veja docs/TESTING.md)
+- ⚠️ Sem assinatura de código: o SmartScreen avisará ao executar o `Setup.exe` baixado. Assinar exige um certificado pago, fora do escopo gratuito.
+- ⚠️ Não há servidor de atualizações: o recurso só funciona quando você (ou o mantenedor) publica o manifesto e informa a URL.
+
+## Ideias futuras (sem versão)
+- Assinatura do instalador (certificado), canal de atualização automática com assinatura de manifesto.
+- Motor Microsoft Translator/Argos nativo, histórico opcional local criptografado, tradução de mensagens recebidas por seleção de região.
 
 ## Avaliação de motores (resumo; detalhes em docs/DECISIONS.md, ADR-004)
 | Motor | Gratuito sem cartão? | Situação |
@@ -66,3 +72,5 @@ e infraestrutura de fallback entre motores (testada com motores falsos; só há 
     marcadores e a tradução por segmentos mitigam, mas a qualidade varia por modelo. Revise antes de enviar.
 11. A detecção de idioma depende do motor (Google, DeepL e LibreTranslate informam; o Ollama não) — sem detecção, o
     aviso "já está no idioma de destino" não aparece.
+12. Sem assinatura de código, o Windows SmartScreen pode exibir "aplicativo não reconhecido" no `Setup.exe`.
+13. O hash SHA-256 do manifesto de atualização garante integridade, não autoria: use apenas um endereço em que você confie.

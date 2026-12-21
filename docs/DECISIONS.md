@@ -128,3 +128,31 @@ e o texto só com o termo é resolvido sem chamar motor. Caixa: ALL CAPS → mai
 `AppSettings.ProfileFor`; campos nulos herdam o global. Atalhos **não** são por perfil (`RegisterHotKey` é global).
 Detecção: se a origem é "auto" e o idioma detectado (ignorando região) é o de destino, o fluxo retorna
 `AlreadyInTarget` sem alterar o campo de mensagem; o aviso só existe quando o motor informa o idioma detectado.
+
+## ADR-018 — Instalador próprio por usuário em vez de MSIX/Inno Setup (2026-12-21)
+**Contexto.** Requisito: instalar sem administrador e sem custo. Ferramentas disponíveis na máquina: .NET SDK e IExpress
+(obsoleto). Inno Setup/WiX não estão instalados; MSIX exige assinatura confiável (certificado) para instalar fora da Store.
+**Decisão.** `QuickTranslate.Setup`: um `Setup.exe` WPF de arquivo único com o `payload.zip` embutido (gerado por
+`dotnet publish ... -p:BuildPayload=true`). A lógica (`InstallEngine`, no Core) é separada do Windows por `IInstallEnvironment`
+e testada com fakes (extração segura, troca com reversão, desinstalação). O `Setup.exe` é copiado para a pasta de instalação
+e serve de desinstalador (`UninstallString` em HKCU). Tudo em HKCU/pastas do usuário.
+**Consequências.** Sem dependência externa nem administrador. Sem assinatura → aviso do SmartScreen. Requer o runtime
+.NET 10 Desktop (o app é *framework-dependent* para ficar pequeno, ~0,6 MB); o Setup não instala o runtime — se faltar, o Windows oferece o download ao abrir o app.
+
+## ADR-019 — Atualizações por manifesto, só ao clicar (2026-12-21)
+**Decisão.** O app não consulta nada sozinho. Em Sobre → Atualizações, o usuário informa a URL HTTPS de um manifesto
+`{ "version", "url", "sha256", "size?", "notes?" }`; o app compara versões semânticas, baixa o instalador (limite de 400 MB, nome
+de arquivo fixo, `.part` apagado em falha) e confere o SHA-256. Nunca executa o instalador: o usuário clica em "Abrir instalador".
+HTTP só é aceito em loopback (testes). Nenhum dado do usuário é enviado (um `GET`, sem identificadores além do que o HTTP exige).
+**Limitação.** O hash vem do mesmo canal do manifesto: protege contra corrupção e troca do arquivo, não contra o comprometimento
+do servidor do manifesto. Assinatura de manifesto/código fica no ROADMAP.
+
+## ADR-020 — Desempenho: reduzir memória em repouso; sem trimming (2026-12-21)
+**Medições (Release, esta máquina).** Inicialização até a janela: ~700 ms; até "iniciado" (modo bandeja): ~560 ms (≈ 390 ms só
+até as configurações, por causa de runtime/WPF; ≈ 150 ms de hotkeys). ReadyToRun: ganho desprezível (≈ 555 vs ≈ 565 ms), mantido
+no `publish` por ser gratuito. `TieredPGO=0`, `TieredCompilation=0` não ajudaram. Memória na bandeja: conjunto de trabalho 108 MB
+(privada 51 MB).
+**Decisão.** `MemoryTrimmer`: ao esconder a janela ou terminar uma tradução, coleta o lixo (GC compactante) e chama
+`EmptyWorkingSet` após 4 s de repouso → conjunto de trabalho de ~5–7 MB (as páginas voltam sob demanda). Memória privada
+confirmada permanece ~53 MB (é o runtime/WPF). Sem *trimming* de assemblies: WPF e `CommunityToolkit.Mvvm` usam reflexão/XAML e o
+ganho não compensa o risco.

@@ -9,6 +9,7 @@ using QuickTranslate.Core.Hotkeys;
 using QuickTranslate.Core.Security;
 using QuickTranslate.Core.Settings;
 using QuickTranslate.Core.Translation;
+using QuickTranslate.Core.Updates;
 using QuickTranslate.Core.Workflow;
 using ThemeMode = QuickTranslate.Core.Settings.ThemeMode;
 
@@ -113,7 +114,7 @@ public partial class App : Application
             new GlossaryViewModel(_settings),
             new PrivacyViewModel(_settings, translator),
             new AdvancedViewModel(_settings),
-            new AboutViewModel(_settings),
+            new AboutViewModel(_settings, new UpdateChecker(http, () => _settings.Current.Updates.FeedUrl)),
         };
         _mainViewModel = new MainViewModel(pages);
         _mainWindow = new MainWindow(_mainViewModel, () => _settings.Current.General.CloseToTray);
@@ -131,6 +132,7 @@ public partial class App : Application
 
         var startHidden = args.Contains("--tray", StringComparer.OrdinalIgnoreCase) || settings.General.StartMinimized;
         if (!startHidden) ShowMainWindow();
+        else Services.MemoryTrimmer.Schedule();
 
         if (store.RecoveredFromCorruption)
             _notifier.Show(NotificationKind.Warning, "As configurações estavam corrompidas e foram redefinidas (cópia guardada como settings.json.corrompido).");
@@ -190,6 +192,10 @@ public partial class App : Application
         {
             _log.Error("Falha inesperada no fluxo de tradução.", ex);
             _notifier.Show(NotificationKind.Error, "Falha ao traduzir: " + ex.Message);
+        }
+        finally
+        {
+            if (!_mainWindow.IsVisible) Services.MemoryTrimmer.Schedule();
         }
     }
 

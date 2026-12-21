@@ -2,12 +2,12 @@
 
 Aplicativo Windows (C# / .NET 10 / WPF / MVVM) que traduz o que o usuário escreve no Discord (e, no futuro,
 outros apps) por atalho global. **Toda a comunicação com o usuário e toda a interface em português do Brasil.**
-Estado atual: **v0.3.0** (veja `ROADMAP.md` para o que vem a seguir e `CHANGELOG.md` para o que existe).
+Estado atual: **v0.4.0** (veja `ROADMAP.md` para o que vem a seguir e `CHANGELOG.md` para o que existe).
 
 ## Comandos
 ```powershell
 dotnet build QuickTranslate.slnx          # compila tudo (TreatWarningsAsErrors = true)
-dotnet test tests/QuickTranslate.Tests    # 223 testes xUnit
+dotnet test tests/QuickTranslate.Tests    # 270 testes xUnit (inclui integração com o Windows real)
 dotnet run --project src/QuickTranslate.App
 ```
 Para rodar o app sem tocar nas configurações reais: `$env:QUICKTRANSLATE_DATA_DIR = "<pasta>"` antes de iniciar.
@@ -19,7 +19,8 @@ A política de execução do PowerShell bloqueia arquivos `.ps1`: rode comandos 
   (`IClipboardService`, `IKeyboardInput`, `IForegroundWindowService`, `IUserNotifier`, `IConsentPrompt`).
 - `src/QuickTranslate.App` (net10.0-windows, WPF + WinForms só para `NotifyIcon`): implementações Windows
   (`Services/`), `Interop/NativeMethods.cs`, ViewModels, Views/Pages, `App.xaml.cs` (composition root manual).
-- `tests/QuickTranslate.Tests`: testa o Core com fakes (`Helpers/Fakes.cs`). A camada Windows é validada manualmente.
+- `src/QuickTranslate.Setup`: `Setup.exe` (instalador por usuário; lógica em `Core/Installation`).
+- `tests/QuickTranslate.Tests`: testa o Core com fakes (`Helpers/Fakes.cs`) e a camada Windows em `Integration/` (hotkey, clipboard, atalhos reais). `SendInput` em apps reais é validado manualmente.
 - Detalhes: `docs/ARCHITECTURE.md`; decisões: `docs/DECISIONS.md`; testes: `docs/TESTING.md`.
 
 ## Regras invioláveis (privacidade e segurança)
@@ -46,8 +47,9 @@ A política de execução do PowerShell bloqueia arquivos `.ps1`: rode comandos 
   (documente em `docs/TESTING.md`).
 
 ## Próximos passos (resumo do ROADMAP)
-v0.4.0: instalador, atualizações, desempenho, testes de integração da camada Windows. Pendente de validação manual:
-0.2.0 (Ctrl+Alt+R no Discord, DeepL/LibreTranslate reais) e 0.3.0 (Ollama real, perfis e glossário no Discord).
+Sem versão planejada além da 0.4.0 (veja "Ideias futuras" no ROADMAP). Pendente de validação manual:
+0.2.0 (Ctrl+Alt+R no Discord, DeepL/LibreTranslate reais), 0.3.0 (Ollama real, perfis e glossário no Discord) e
+0.4.0 (Setup.exe com interface, Sobre → Atualizações com manifesto real).
 A 0.1.0 foi validada no Discord real em 21/12/2026 (veja docs/TESTING.md).
 
 ## Problemas conhecidos

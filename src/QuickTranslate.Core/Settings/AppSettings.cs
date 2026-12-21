@@ -25,6 +25,7 @@ public sealed class AppSettings
     public GlossarySettings Glossary { get; set; } = new();
     public PrivacySettings Privacy { get; set; } = new();
     public AdvancedSettings Advanced { get; set; } = new();
+    public UpdateSettings Updates { get; set; } = new();
 
     /// <summary>Corrige valores nulos/inválidos (arquivo editado à mão ou de versão antiga).</summary>
     public void Normalize()
@@ -36,6 +37,8 @@ public sealed class AppSettings
         Glossary ??= new();
         Privacy ??= new();
         Advanced ??= new();
+        Updates ??= new();
+        Updates.FeedUrl = Updates.FeedUrl?.Trim() ?? string.Empty;
         Engines ??= new();
         EngineOptions ??= new();
         EngineOptions.LibreTranslateUrl = EngineOptions.LibreTranslateUrl?.Trim() ?? string.Empty;
@@ -197,4 +200,10 @@ public sealed class AdvancedSettings
     public int MaxTextLength { get; set; } = 4000;
     /// <summary>Log local apenas com metadados (nunca o conteúdo das mensagens).</summary>
     public bool DiagnosticLog { get; set; } = true;
+}
+
+public sealed class UpdateSettings
+{
+    /// <summary>Endereço (HTTPS) do manifesto de atualização. Vazio = verificação desativada. Nenhuma verificação ocorre sem clique do usuário.</summary>
+    public string FeedUrl { get; set; } = string.Empty;
 }

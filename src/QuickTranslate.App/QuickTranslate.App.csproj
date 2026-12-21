@@ -12,6 +12,8 @@
     <ApplicationIcon>Assets\QuickTranslate.ico</ApplicationIcon>
     <!-- O tema Fluent nativo do WPF (.NET 9+) ainda é marcado como experimental. -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- dotnet publish -r win-x64 gera binários ReadyToRun (menos JIT na inicialização). -->
+    <PublishReadyToRun>true</PublishReadyToRun>
     <SatelliteResourceLanguages>pt-BR;en</SatelliteResourceLanguages>
   </PropertyGroup>
 
@@ -28,6 +30,10 @@
 
   <ItemGroup>
     <Resource Include="Assets\QuickTranslate.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="QuickTranslate.Tests" />
   </ItemGroup>
 
 </Project>
