@@ -136,7 +136,8 @@ public class UpdateCheckerTests : IDisposable
         var values = new List<double>();
 
         await Checker(handler).DownloadAsync(new UpdateManifest("1.0.0", "https://example.com/a.exe", Sha(payload)), _dir.File("u"), new Progress<double>(values.Add), default);
-        await Task.Delay(50);
+        // Progress<T> entrega no pool de threads, de forma assíncrona: espera (com limite) o último valor chegar.
+        for (var i = 0; i < 100 && !values.Any(v => v > 0.99); i++) await Task.Delay(20);
 
         Assert.Contains(values, v => v > 0.99);
     }
