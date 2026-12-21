@@ -108,3 +108,10 @@ artifacts\setup\Setup.exe /silent /uninstall   # (use o Setup.exe da pasta insta
 1. Executar `Setup.exe` com interface (instalar, abrir ao concluir, desinstalar pelo *Aplicativos instalados*).
 2. Publicar um `update.json` (HTTPS) de teste e usar Sobre → Atualizações (verificar, baixar, hash divergente).
 3. Reiniciar o Windows com "iniciar com o Windows" ativo na instalação por usuário.
+
+## Validações adicionais automatizadas (2026-12-21, pós-0.4.0)
+- ✅ **Setup.exe com interface** (via UI Automation): campo de pasta, instalar → "Instalação concluída", arquivos e entrada em *Aplicativos instalados* (0.4.0), Concluir fecha; o `UninstallString` abre a tela de desinstalação → "QuickTranslate removido" e pasta, registro e atalho somem; configurações preservadas.
+- ✅ **Sobre → Atualizações** contra um manifesto local (`http://127.0.0.1`, único HTTP aceito): 0.5.0 disponível → download conferido (`QuickTranslate-Setup-0.5.0.exe`); hash divergente → "arquivo descartado" e nada fica no disco; mesma versão → "já está na versão mais recente" (baixar desabilitado); 404 e URL `http://` externa → mensagens claras.
+- ✅ **Glossário + perfil de ponta a ponta** (Ctrl+Alt+T real em janela-alvo própria, processo `powershell`, motor Google): "servidor" → "server" (sem perfil) e, com perfil de destino `es`, a frase sai em espanhol mantendo "server"; `sudo systemctl restart nginx` e a URL ficam intactos (`protegidos=3`); texto só com o termo é resolvido sem chamar o motor; o log só tem metadados.
+- ⚠️ Observação de qualidade: com o termo do glossário substituído por marcador, o Google às vezes omite o artigo ("O servidor caiu" → "server fell yesterday."). É limitação do marcador com o motor não oficial; revise antes de enviar.
+- ⚠️ Ainda manual: Discord real (Ctrl+Alt+R, glossário/perfil), Ollama real, DeepL/LibreTranslate reais, reinício do Windows com autostart, SmartScreen.
