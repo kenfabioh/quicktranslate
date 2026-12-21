@@ -165,3 +165,5 @@ e as notas (seção do CHANGELOG + hash) e publica a release (pré-lançamento s
 (o `latest` ignora pré-lançamentos). `ci.yml` compila e testa a cada push/PR.
 **Limites.** Repositório privado não serve como fonte (404 sem autenticação). O hash vem da mesma release: integridade, não autoria
 (ADR-019). Quem controlar o repositório controla as atualizações: proteja a conta (2FA) e a branch `main`.
+**Padrão (adendo).** `UpdateSettings.DefaultFeedUrl` aponta para o manifesto do repositório oficial; o esquema de configurações passou para 2 e a migração
+1 → 2 preenche o endereço só quando estava vazio (quem apagou de propósito na versão 2 continua desativado). Continua sem nenhuma consulta de rede antes do clique.

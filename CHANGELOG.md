@@ -3,6 +3,12 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Alterado
+- O endereço do manifesto de atualizações vem preenchido com o do repositório oficial (apague o campo para desativar); esquema de configurações 2 com migração. Ainda sem consulta de rede antes do clique. 3 novos testes (273).
+- Botões de ordem dos motores não ficam mais cortados.
+
 ## [0.4.0] — 2026-12-21
 
 Distribuição: instalador por usuário, verificação de atualizações com hash, memória em repouso e testes de integração.

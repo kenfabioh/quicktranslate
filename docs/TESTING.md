@@ -118,3 +118,4 @@ artifacts\setup\Setup.exe /silent /uninstall   # (use o Setup.exe da pasta insta
 
 ### Workflows do GitHub Actions
 - `ci.yml` (push/PR): build + testes sem a pasta `Integration`. `release.yml` (tag `v*`): publica a release. Teste do empacotamento sem publicar: Actions → Release → *Run workflow* (gera o artefato `teste-release`).
+- ✅ Endereço padrão de atualizações verificado com o `UpdateChecker` contra o GitHub real (sem login): app 0.4.0 → "já está na versão mais recente"; app 0.3.0 → "nova versão disponível: 0.4.0".

@@ -13,7 +13,7 @@ public enum ThemeMode
 /// <summary>Configurações persistidas em JSON (%APPDATA%\QuickTranslate\settings.json). Nunca contém segredos.</summary>
 public sealed class AppSettings
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public GeneralSettings General { get; set; } = new();
@@ -39,6 +39,9 @@ public sealed class AppSettings
         Advanced ??= new();
         Updates ??= new();
         Updates.FeedUrl = Updates.FeedUrl?.Trim() ?? string.Empty;
+        // Migração 1 → 2: o endereço de atualizações passou a ter um padrão; quem nunca o preencheu o recebe.
+        if (SchemaVersion < 2 && Updates.FeedUrl.Length == 0) Updates.FeedUrl = UpdateSettings.DefaultFeedUrl;
+        SchemaVersion = CurrentSchemaVersion;
         Engines ??= new();
         EngineOptions ??= new();
         EngineOptions.LibreTranslateUrl = EngineOptions.LibreTranslateUrl?.Trim() ?? string.Empty;
@@ -204,6 +207,9 @@ public sealed class AdvancedSettings
 
 public sealed class UpdateSettings
 {
-    /// <summary>Endereço (HTTPS) do manifesto de atualização. Vazio = verificação desativada. Nenhuma verificação ocorre sem clique do usuário.</summary>
-    public string FeedUrl { get; set; } = string.Empty;
+    /// <summary>Manifesto publicado pelas releases do repositório oficial (workflow de release; ADR-021).</summary>
+    public const string DefaultFeedUrl = "https://github.com/kenfabioh/quicktranslate/releases/latest/download/update.json";
+
+    /// <summary>Endereço (HTTPS) do manifesto de atualização. Vazio = verificação desativada. Nenhuma consulta ocorre sem clique do usuário.</summary>
+    public string FeedUrl { get; set; } = DefaultFeedUrl;
 }

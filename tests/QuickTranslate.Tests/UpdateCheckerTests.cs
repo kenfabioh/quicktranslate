@@ -164,3 +164,42 @@ public class UpdateCheckerTests : IDisposable
     [InlineData(null)]
     public void Rejects_bad_versions(string? text) => Assert.False(UpdateChecker.TryParseVersion(text, out _));
 }
+
+public class UpdateFeedDefaultTests
+{
+    [Fact]
+    public void New_settings_default_to_the_official_feed_over_https()
+    {
+        var settings = new QuickTranslate.Core.Settings.AppSettings();
+        settings.Normalize();
+
+        Assert.Equal(QuickTranslate.Core.Settings.UpdateSettings.DefaultFeedUrl, settings.Updates.FeedUrl);
+        Assert.True(UpdateChecker.IsAllowedUrl(settings.Updates.FeedUrl));
+        Assert.EndsWith("/releases/latest/download/update.json", settings.Updates.FeedUrl);
+    }
+
+    [Fact]
+    public void Old_settings_with_an_empty_feed_receive_the_default_once()
+    {
+        var old = new QuickTranslate.Core.Settings.AppSettings { SchemaVersion = 1 };
+        old.Updates.FeedUrl = "";
+        old.Normalize();
+
+        Assert.Equal(QuickTranslate.Core.Settings.UpdateSettings.DefaultFeedUrl, old.Updates.FeedUrl);
+        Assert.Equal(QuickTranslate.Core.Settings.AppSettings.CurrentSchemaVersion, old.SchemaVersion);
+    }
+
+    [Fact]
+    public void Clearing_the_feed_disables_updates_and_is_kept_after_migration()
+    {
+        var current = new QuickTranslate.Core.Settings.AppSettings();
+        current.Updates.FeedUrl = "   ";
+        current.Normalize();
+        Assert.Equal("", current.Updates.FeedUrl);
+
+        var custom = new QuickTranslate.Core.Settings.AppSettings { SchemaVersion = 1 };
+        custom.Updates.FeedUrl = "https://example.com/meu.json";
+        custom.Normalize();
+        Assert.Equal("https://example.com/meu.json", custom.Updates.FeedUrl);
+    }
+}

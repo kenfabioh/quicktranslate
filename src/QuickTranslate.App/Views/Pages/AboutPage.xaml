@@ -27,7 +27,7 @@
             <StackPanel>
                 <TextBlock Text="Atualizações" Style="{StaticResource CardTitle}" />
                 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
-                           Text="Opcional e só quando você clicar: o app baixa um pequeno manifesto do endereço abaixo (sem enviar nenhum dado seu) e compara versões. O instalador baixado é conferido por SHA-256 e nunca é executado automaticamente. O hash garante integridade, não autoria: use apenas um endereço em que você confie." />
+                           Text="Opcional e só quando você clicar: o app baixa um pequeno manifesto do endereço abaixo (sem enviar nenhum dado seu) e compara versões. O instalador baixado é conferido por SHA-256 e nunca é executado automaticamente. O hash garante integridade, não autoria: use apenas um endereço em que você confie. O padrão é o repositório oficial; apague o campo para desativar." />
                 <TextBlock Text="Endereço do manifesto (HTTPS)" />
                 <TextBox Text="{Binding FeedUrl, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Endereço do manifesto de atualizações" />
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">

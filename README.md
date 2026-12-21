@@ -82,4 +82,4 @@ Crie uma tag para publicar uma versão (o GitHub Actions gera o `Setup.exe`, o `
 git tag v0.5.0
 git push origin v0.5.0
 ```
-Em *Sobre → Atualizações*, informe `https://github.com/kenfabioh/quicktranslate/releases/latest/download/update.json`.
+Em *Sobre → Atualizações* o endereço do manifesto já vem preenchido (`https://github.com/kenfabioh/quicktranslate/releases/latest/download/update.json`); apague o campo para desativar. O app só consulta quando você clica em "Verificar atualizações".
