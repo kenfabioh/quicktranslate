@@ -23,6 +23,8 @@ public class SettingsStoreTests
         Assert.Equal("en", s.Languages.OutgoingTarget);
         Assert.Equal("Ctrl+Alt+T", s.Hotkeys.TranslateReplace);
         Assert.False(s.Hotkeys.TranslateAndSendEnabled);
+        Assert.True(s.Hotkeys.TranslateIncomingEnabled);
+        Assert.Equal("Ctrl+Alt+R", s.Hotkeys.TranslateIncoming);
         Assert.True(s.Apps.RestrictToApps);
         Assert.Contains("Discord", s.Apps.AllowedProcesses);
         Assert.Empty(s.Privacy.ConsentedEngines);
@@ -72,7 +74,7 @@ public class SettingsStoreTests
         using var dir = new TempDir();
         var path = dir.File("settings.json");
         File.WriteAllText(path, """
-            { "hotkeys": { "translateReplace": "lixo" },
+            { "hotkeys": { "translateReplace": "lixo", "translateIncoming": "x" },
               "languages": { "outgoingTarget": "" },
               "advanced": { "pasteDelayMs": 999999, "maxTextLength": 1 },
               "apps": { "allowedProcesses": ["Discord.exe", "discord", " Telegram ", ""] },
@@ -82,6 +84,7 @@ public class SettingsStoreTests
         var s = new SettingsStore(path).Load();
 
         Assert.Equal(HotkeySettings.DefaultTranslateReplace, s.Hotkeys.TranslateReplace);
+        Assert.Equal(HotkeySettings.DefaultTranslateIncoming, s.Hotkeys.TranslateIncoming);
         Assert.Equal("en", s.Languages.OutgoingTarget);
         Assert.Equal(2000, s.Advanced.PasteDelayMs);
         Assert.Equal(100, s.Advanced.MaxTextLength);

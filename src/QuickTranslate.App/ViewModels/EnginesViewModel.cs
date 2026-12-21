@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using QuickTranslate.App.Services;
+using QuickTranslate.Core.Security;
 using QuickTranslate.Core.Settings;
 using QuickTranslate.Core.Translation;
 using QuickTranslate.Core.Workflow;
@@ -23,6 +24,40 @@ public sealed partial class EngineItemViewModel : ObservableObject
     public string Id => Engine.Id;
     public string Name => Engine.DisplayName;
     public string PrivacyNote => Engine.PrivacyNote;
+
+    /// <summary>Nome do segredo (DPAPI) com a chave de API do motor; null se o motor não usa chave.</summary>
+    public string? SecretName => Id switch
+    {
+        DeepLEngine.EngineId => SecretNames.DeepLApiKey,
+        LibreTranslateEngine.EngineId => SecretNames.LibreTranslateApiKey,
+        _ => null,
+    };
+
+    public bool UsesApiKey => SecretName != null;
+    public bool UsesUrl => Id == LibreTranslateEngine.EngineId;
+    public string KeyLabel => Id == LibreTranslateEngine.EngineId ? "Chave de API (opcional)" : "Chave de API (termina em :fx)";
+    public string KeyStatus => _owner.HasKey(this) ? "Chave salva (protegida pelo Windows)." : "Nenhuma chave salva.";
+    public string ConfigStatus => Engine.IsConfigured ? "Configurado." : Engine.ConfigurationHint ?? "Requer configuração.";
+
+    public string Url
+    {
+        get => _owner.LibreUrl;
+        set
+        {
+            _owner.SetLibreUrl(value);
+            RefreshConfig();
+        }
+    }
+
+    internal void RefreshConfig()
+    {
+        OnPropertyChanged(nameof(Url));
+        OnPropertyChanged(nameof(KeyStatus));
+        OnPropertyChanged(nameof(ConfigStatus));
+        OnPropertyChanged(nameof(PrivacyNote));
+        OnPropertyChanged(nameof(Kind));
+    }
+
     public string Kind => Engine.RequiresExternalService ? "Serviço externo (o texto sai do computador)" : "Local (o texto não sai do computador)";
 
     [ObservableProperty]
@@ -50,13 +85,15 @@ public sealed class EnginesViewModel : PageViewModel
 {
     private readonly TranslationService _translator;
     private readonly IConsentPrompt _consent;
+    private readonly ISecretStore _secrets;
     private bool _loading = true;
 
-    public EnginesViewModel(SettingsService settings, TranslationService translator, IConsentPrompt consent)
+    public EnginesViewModel(SettingsService settings, TranslationService translator, IConsentPrompt consent, ISecretStore secrets)
         : base("Motores de tradução", "", settings)
     {
         _translator = translator;
         _consent = consent;
+        _secrets = secrets;
 
         // Respeita a ordem salva; motores novos (ainda não listados) entram no final, desabilitados.
         foreach (var entry in settings.Current.Engines)
@@ -75,7 +112,39 @@ public sealed class EnginesViewModel : PageViewModel
 
     public string Explanation =>
         "Os motores habilitados são tentados de cima para baixo: se um falhar, o próximo é usado automaticamente. " +
-        "Motores externos só recebem texto depois que você autoriza (em Privacidade ou na primeira tradução).";
+        "Motores externos só recebem texto depois que você autoriza (em Privacidade ou na primeira tradução). " +
+        "Motores que precisam de chave ou endereço só são usados depois de configurados; as chaves ficam protegidas pelo Windows (DPAPI), nunca nas configurações.";
+
+    internal string LibreUrl => Settings.Current.EngineOptions.LibreTranslateUrl;
+
+    internal bool HasKey(EngineItemViewModel item) => item.SecretName != null && !string.IsNullOrEmpty(_secrets.Get(item.SecretName));
+
+    internal void SetLibreUrl(string? value)
+    {
+        var url = value?.Trim() ?? string.Empty;
+        if (url == Settings.Current.EngineOptions.LibreTranslateUrl) return;
+        Settings.Current.EngineOptions.LibreTranslateUrl = url;
+
+        // O destino do texto mudou: a autorização dada ao servidor anterior não vale para o novo.
+        Settings.Current.Privacy.ConsentedEngines.RemoveAll(id => id.Equals(LibreTranslateEngine.EngineId, StringComparison.OrdinalIgnoreCase));
+        Settings.NotifyChanged();
+    }
+
+    internal void SaveKey(EngineItemViewModel item, string key)
+    {
+        if (item.SecretName == null) return;
+        key = key.Trim();
+        if (key.Length == 0) return;
+        _secrets.Set(item.SecretName, key);
+        item.RefreshConfig();
+    }
+
+    internal void RemoveKey(EngineItemViewModel item)
+    {
+        if (item.SecretName == null) return;
+        _secrets.Remove(item.SecretName);
+        item.RefreshConfig();
+    }
 
     internal void Persist()
     {

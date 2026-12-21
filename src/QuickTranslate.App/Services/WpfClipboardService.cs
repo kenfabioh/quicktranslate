@@ -86,6 +86,18 @@ public sealed class WpfClipboardService : IClipboardService
         return null;
     });
 
+    public async Task<string?> GetTextAsync()
+    {
+        try
+        {
+            return await OnUi(() => Retry(() => Clipboard.ContainsText() ? Clipboard.GetText() : null)).ConfigureAwait(false);
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
     public async Task<string?> WaitForTextOtherThanAsync(string sentinel, int timeoutMs, CancellationToken ct)
     {
         // Relógio real: se a área de transferência estiver ocupada por outro processo, o limite continua valendo.

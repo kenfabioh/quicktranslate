@@ -7,6 +7,8 @@ public enum ProtectedKind
 {
     CodeBlock,
     InlineCode,
+    /// <summary>Comando de shell (Linux/PowerShell/cmd) em texto corrido.</summary>
+    Command,
     Url,
     DiscordEntity,
     Email,
@@ -128,6 +130,8 @@ public sealed class ContentProtector
 
         Collect(CodeBlock, ProtectedKind.CodeBlock, 0);
         Collect(InlineCode, ProtectedKind.InlineCode, 1);
+        foreach (var (cmdStart, cmdLength) in CommandDetector.Find(text))
+            candidates.Add((new Span(cmdStart, cmdLength, ProtectedKind.Command), 1));
         Collect(Url, ProtectedKind.Url, 2, m => (m.Index, TrimTrailingPunctuation(m.Value, m.Index, out var len) ? len : m.Length));
         Collect(DiscordEntity, ProtectedKind.DiscordEntity, 3);
         Collect(Email, ProtectedKind.Email, 4);

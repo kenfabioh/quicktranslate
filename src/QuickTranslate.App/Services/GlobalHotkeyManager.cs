@@ -9,6 +9,7 @@ public enum HotkeyId
 {
     TranslateReplace = 1,
     TranslateAndSend = 2,
+    TranslateIncoming = 3,
 }
 
 public sealed record HotkeyStatus(HotkeyGesture? Gesture, bool Registered, string Message);

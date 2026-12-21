@@ -6,6 +6,7 @@ using QuickTranslate.App.Services;
 using QuickTranslate.App.ViewModels;
 using QuickTranslate.Core.Diagnostics;
 using QuickTranslate.Core.Hotkeys;
+using QuickTranslate.Core.Security;
 using QuickTranslate.Core.Settings;
 using QuickTranslate.Core.Translation;
 using QuickTranslate.Core.Workflow;
@@ -23,6 +24,7 @@ public partial class App : Application
     private SettingsService _settings = null!;
     private ILog _log = NullLog.Instance;
     private OutgoingTranslationWorkflow _workflow = null!;
+    private IncomingTranslationWorkflow _incomingWorkflow = null!;
     private IUserNotifier _notifier = null!;
     private WindowsForegroundService _foreground = null!;
     private GlobalHotkeyManager _hotkeys = null!;
@@ -32,6 +34,7 @@ public partial class App : Application
     private ThemeMode _appliedTheme = (ThemeMode)(-1);
     private string? _appliedReplace;
     private string? _appliedSend;
+    private string? _appliedIncoming;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -78,13 +81,21 @@ public partial class App : Application
         http.DefaultRequestHeaders.UserAgent.ParseAdd($"QuickTranslate/{version}");
 
         var google = new GoogleTranslateEngine(http, () => TimeSpan.FromSeconds(_settings.Current.Advanced.RequestTimeoutSeconds));
-        var translator = new TranslationService(new ITranslationEngine[] { google }, _log);
+        var secrets = new DpapiSecretStore(Path.Combine(SettingsStore.DefaultDirectory, "secrets.dat"));
+        TimeSpan RequestTimeout() => TimeSpan.FromSeconds(_settings.Current.Advanced.RequestTimeoutSeconds);
+        var deepl = new DeepLEngine(http, () => secrets.Get(SecretNames.DeepLApiKey), RequestTimeout);
+        var libre = new LibreTranslateEngine(http, () => _settings.Current.EngineOptions.LibreTranslateUrl,
+            () => secrets.Get(SecretNames.LibreTranslateApiKey), RequestTimeout);
+        var translator = new TranslationService(new ITranslationEngine[] { google, deepl, libre }, _log);
 
         _foreground = new WindowsForegroundService();
         _notifier = new OverlayNotifier(() => _settings.Current.General.ShowStatusOverlay);
         var consent = new ConsentPrompt();
-        _workflow = new OutgoingTranslationWorkflow(
-            _foreground, new WpfClipboardService(), new WindowsKeyboardInput(), translator, store, consent, _notifier, _log);
+        var clipboard = new WpfClipboardService();
+        var keyboard = new WindowsKeyboardInput();
+        _workflow = new OutgoingTranslationWorkflow(_foreground, clipboard, keyboard, translator, store, consent, _notifier, _log);
+        _incomingWorkflow = new IncomingTranslationWorkflow(
+            _foreground, clipboard, keyboard, translator, store, consent, _notifier, new TranslationPresenter(), _log);
 
         _hotkeys = new GlobalHotkeyManager();
         _hotkeys.HotkeyPressed += id => _ = OnHotkeyAsync(id);
@@ -94,7 +105,7 @@ public partial class App : Application
         {
             new GeneralViewModel(_settings),
             new LanguagesViewModel(_settings),
-            new EnginesViewModel(_settings, translator, consent),
+            new EnginesViewModel(_settings, translator, consent, secrets),
             new HotkeysViewModel(_settings, _hotkeys),
             new AppsViewModel(_settings),
             new GlossaryViewModel(_settings),
@@ -136,10 +147,13 @@ public partial class App : Application
         }
 
         var sendHotkey = s.Hotkeys.TranslateAndSendEnabled ? s.Hotkeys.TranslateAndSend : null;
-        if (_appliedReplace != s.Hotkeys.TranslateReplace || _appliedSend != sendHotkey || _hotkeys.Status.Count == 0)
+        var incomingHotkey = s.Hotkeys.TranslateIncomingEnabled ? s.Hotkeys.TranslateIncoming : null;
+        if (_appliedReplace != s.Hotkeys.TranslateReplace || _appliedSend != sendHotkey || _appliedIncoming != incomingHotkey || _hotkeys.Status.Count == 0)
         {
             _appliedReplace = s.Hotkeys.TranslateReplace;
             _appliedSend = sendHotkey;
+            _appliedIncoming = incomingHotkey;
+            _hotkeys.Register(HotkeyId.TranslateIncoming, Parse(incomingHotkey));
             _hotkeys.Register(HotkeyId.TranslateReplace, Parse(s.Hotkeys.TranslateReplace));
             _hotkeys.Register(HotkeyId.TranslateAndSend, Parse(sendHotkey));
         }
@@ -165,7 +179,10 @@ public partial class App : Application
                 return;
             }
 
-            await _workflow.RunAsync(sendAfter: id == HotkeyId.TranslateAndSend);
+            if (id == HotkeyId.TranslateIncoming)
+                await _incomingWorkflow.RunAsync();
+            else
+                await _workflow.RunAsync(sendAfter: id == HotkeyId.TranslateAndSend);
         }
         catch (Exception ex)
         {

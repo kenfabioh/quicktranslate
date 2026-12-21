@@ -17,21 +17,20 @@ public sealed partial class HotkeysViewModel : PageViewModel
         {
             OnPropertyChanged(nameof(TranslateReplaceStatus));
             OnPropertyChanged(nameof(TranslateAndSendStatus));
+            OnPropertyChanged(nameof(TranslateIncomingStatus));
         };
     }
 
     public string TranslateReplace
     {
         get => Settings.Current.Hotkeys.TranslateReplace;
-        set => Apply(value, Settings.Current.Hotkeys.TranslateAndSend, Settings.Current.Hotkeys.TranslateAndSendEnabled,
-            v => Settings.Current.Hotkeys.TranslateReplace = v);
+        set => Apply(value, v => Settings.Current.Hotkeys.TranslateReplace = v, Others(HotkeyId.TranslateReplace));
     }
 
     public string TranslateAndSend
     {
         get => Settings.Current.Hotkeys.TranslateAndSend;
-        set => Apply(value, Settings.Current.Hotkeys.TranslateReplace, true,
-            v => Settings.Current.Hotkeys.TranslateAndSend = v);
+        set => Apply(value, v => Settings.Current.Hotkeys.TranslateAndSend = v, Others(HotkeyId.TranslateAndSend));
     }
 
     public bool TranslateAndSendEnabled
@@ -43,6 +42,24 @@ public sealed partial class HotkeysViewModel : PageViewModel
                 OnPropertyChanged(nameof(TranslateAndSendStatus));
         }
     }
+
+    public string TranslateIncoming
+    {
+        get => Settings.Current.Hotkeys.TranslateIncoming;
+        set => Apply(value, v => Settings.Current.Hotkeys.TranslateIncoming = v, Others(HotkeyId.TranslateIncoming));
+    }
+
+    public bool TranslateIncomingEnabled
+    {
+        get => Settings.Current.Hotkeys.TranslateIncomingEnabled;
+        set
+        {
+            if (SetSetting(() => Settings.Current.Hotkeys.TranslateIncomingEnabled, v => Settings.Current.Hotkeys.TranslateIncomingEnabled = v, value))
+                OnPropertyChanged(nameof(TranslateIncomingStatus));
+        }
+    }
+
+    public string TranslateIncomingStatus => TranslateIncomingEnabled ? StatusOf(HotkeyId.TranslateIncoming) : "Desativado (ative a opção acima para usar).";
 
     public string TranslateReplaceStatus => StatusOf(HotkeyId.TranslateReplace);
 
@@ -56,7 +73,16 @@ public sealed partial class HotkeysViewModel : PageViewModel
 
     private string StatusOf(HotkeyId id) => _hotkeys.Status.TryGetValue(id, out var s) ? s.Message : "—";
 
-    private void Apply(string value, string other, bool otherActive, Action<string> assign, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
+    /// <summary>Atalhos das outras ações que estão ativos (para detectar duplicatas).</summary>
+    private IEnumerable<string> Others(HotkeyId self)
+    {
+        var h = Settings.Current.Hotkeys;
+        if (self != HotkeyId.TranslateReplace) yield return h.TranslateReplace;
+        if (self != HotkeyId.TranslateAndSend && h.TranslateAndSendEnabled) yield return h.TranslateAndSend;
+        if (self != HotkeyId.TranslateIncoming && h.TranslateIncomingEnabled) yield return h.TranslateIncoming;
+    }
+
+    private void Apply(string value, Action<string> assign, IEnumerable<string> others, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
     {
         if (!HotkeyGesture.TryParse(value, out var gesture))
         {
@@ -65,7 +91,7 @@ public sealed partial class HotkeysViewModel : PageViewModel
             return;
         }
 
-        if (otherActive && HotkeyGesture.TryParse(other, out var otherGesture) && otherGesture == gesture)
+        if (others.Any(o => HotkeyGesture.TryParse(o, out var og) && og == gesture))
         {
             Error = "Esse atalho já está sendo usado por outra ação.";
             OnPropertyChanged(name);
@@ -84,6 +110,8 @@ public sealed partial class HotkeysViewModel : PageViewModel
         Error = null;
         Settings.Current.Hotkeys.TranslateReplace = HotkeySettings.DefaultTranslateReplace;
         Settings.Current.Hotkeys.TranslateAndSend = HotkeySettings.DefaultTranslateAndSend;
+        Settings.Current.Hotkeys.TranslateIncoming = HotkeySettings.DefaultTranslateIncoming;
+        OnPropertyChanged(nameof(TranslateIncoming));
         OnPropertyChanged(nameof(TranslateReplace));
         OnPropertyChanged(nameof(TranslateAndSend));
         Settings.NotifyChanged();

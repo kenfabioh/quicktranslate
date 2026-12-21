@@ -73,3 +73,36 @@ processos). Padrão: somente Discord/PTB/Canary; o usuário amplia explicitament
 
 ## ADR-011 — Licença MIT
 Não especificada pelo usuário; MIT escolhida por ser permissiva e simples. Pode ser alterada antes de publicar.
+
+## ADR-012 — Motores da 0.2.0: DeepL Free e LibreTranslate; MyMemory descartado (2026-12-21)
+**Contexto.** Era preciso um 2º/3º motor gratuito, sem cartão, com fallback real. Documentação consultada em
+2026-12-21: DeepL (POST com JSON e cabeçalho `Authorization: DeepL-Auth-Key`, plano Free em `api-free.deepl.com`,
+`auth_key` na URL e GET foram descontinuados), LibreTranslate (`POST /translate` com JSON; chave opcional em
+instância própria) e MyMemory (GET com `q` na URL; limite anônimo ~5 mil caracteres/dia; limite de ~500 bytes por
+requisição, não confirmado na página oficial de limites).
+**Decisão.** Implementar DeepL Free (chave via DPAPI; o texto vai no corpo, nunca na URL) e LibreTranslate com URL
+configurável. Descartar MyMemory: o texto iria na URL (fica em logs de servidores/proxies), o limite por requisição
+é pequeno e a qualidade, irregular. Motores que exigem configuração implementam `IsConfigured` e são ignorados pelo
+fallback até serem configurados.
+**Privacidade.** O consentimento é por motor. Para o LibreTranslate, trocar a URL revoga o consentimento (o destino
+mudou); instâncias em loopback (`localhost`) não saem do computador e não pedem consentimento.
+**Consequências.** Sem chave/instância reais, DeepL e LibreTranslate foram verificados só com HTTP simulado (StubHandler);
+validar com uma chave real é um passo manual. Com chave `:fx` o endpoint Free é usado sempre; chaves Pro não são suportadas.
+
+## ADR-013 — Comandos de shell em texto corrido: heurística conservadora (2026-12-21)
+**Contexto.** Comandos escritos sem crases (`rode sudo apt install nginx -y`) seriam traduzidos pelo motor.
+**Decisão.** `CommandDetector` (Core) marca como protegido (`ProtectedKind.Command`) o trecho que começa numa palavra
+de comando conhecida **e** é seguido de algo com cara de argumento (opção `-x/--x/+x`, caminho, variável, URL, aspas,
+pipe, subcomando conhecido ou, em cmdlets PowerShell `Verbo-Substantivo`, valores em PascalCase). Palavras que também
+existem na prosa ("cat", "find", "top", "set", "cargo"...) exigem opção/caminho logo depois. Linhas com prompt
+(`$ `, `PS C:\>`) são comando inteiro. O trecho termina em pontuação de frase, palavra de parada (e, ou, depois, para...)
+ou fim da linha. Código entre crases continua sendo tratado como código.
+**Consequências.** Falsos negativos são possíveis (comando raro → traduzido); preferimos isso a corromper prosa.
+A proteção mantém o contrato de validação dos marcadores e o fallback por segmentos (ADR-005).
+
+## ADR-014 — Mensagens recebidas: janela sem foco, leitura só por atalho (2026-12-21)
+**Decisão.** `IncomingTranslationWorkflow` lê a seleção (Ctrl+C) quando o usuário aciona o atalho; sem seleção usa o texto
+já copiado. Restaura a área de transferência, nunca escreve no aplicativo de origem e obedece à lista de aplicativos,
+ao consentimento e ao limite de tamanho. A janela (`TranslationWindow`) usa `WS_EX_NOACTIVATE`/`WS_EX_TOOLWINDOW`,
+fica no canto inferior direito e só o botão "Copiar" grava na área de transferência (ação explícita do usuário).
+O conteúdo da mensagem não é registrado em log.

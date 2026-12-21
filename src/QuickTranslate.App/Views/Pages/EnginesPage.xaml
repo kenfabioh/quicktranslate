@@ -21,6 +21,22 @@
                             </DockPanel>
                             <TextBlock Text="{Binding Kind}" Margin="28,4,0,0" FontWeight="SemiBold" Opacity="0.85" />
                             <TextBlock Text="{Binding PrivacyNote}" Style="{StaticResource Hint}" Margin="28,4,0,0" />
+                            <StackPanel Margin="28,12,0,0" Visibility="{Binding UsesApiKey, Converter={x:Static pages:BoolToVisibilityConverter.Instance}}">
+                                <TextBlock Text="{Binding ConfigStatus}" FontWeight="SemiBold" Opacity="0.85" TextWrapping="Wrap" />
+                                <StackPanel Visibility="{Binding UsesUrl, Converter={x:Static pages:BoolToVisibilityConverter.Instance}}" Margin="0,8,0,0">
+                                    <TextBlock Text="Endereço da instância" />
+                                    <TextBox Text="{Binding Url, UpdateSourceTrigger=LostFocus}" MaxWidth="420" HorizontalAlignment="Left" Width="420"
+                                             AutomationProperties.Name="Endereço da instância LibreTranslate" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Ao trocar o endereço, a autorização de envio de texto é revogada e será pedida de novo." />
+                                </StackPanel>
+                                <TextBlock Text="{Binding KeyLabel}" Margin="0,8,0,0" />
+                                <StackPanel Orientation="Horizontal">
+                                    <PasswordBox Width="240" AutomationProperties.Name="Chave de API" />
+                                    <Button Content="Salvar chave" Click="OnSaveKey" Margin="8,0,0,0" />
+                                    <Button Content="Remover" Click="OnRemoveKey" Margin="8,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding KeyStatus}" Style="{StaticResource Hint}" />
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="28,12,0,0">
                                 <Button Content="Testar motor" Command="{Binding TestCommand}" IsEnabled="{Binding IsTesting, Converter={x:Static pages:InverseBoolConverter.Instance}}" />
                                 <TextBlock Text="{Binding TestResult}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" MaxWidth="480" />
@@ -35,7 +51,7 @@
             <StackPanel>
                 <TextBlock Text="Outros motores" Style="{StaticResource CardTitle}" />
                 <TextBlock Style="{StaticResource Hint}"
-                           Text="Planejados: Microsoft Translator, DeepL API Free, LibreTranslate (instância própria), Argos Translate e Ollama (modelos locais). Veja o ROADMAP." />
+                           Text="Planejados: Argos Translate e Ollama (modelos locais, v0.3.0). Microsoft Translator exige conta Azure e não atende ao requisito de não usar cartão. Veja o ROADMAP." />
             </StackPanel>
         </Border>
     </StackPanel>

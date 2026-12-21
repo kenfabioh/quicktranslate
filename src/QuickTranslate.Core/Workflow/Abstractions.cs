@@ -21,6 +21,9 @@ public interface IClipboardService
     /// <summary>Define texto na área de transferência; <paramref name="excludeFromHistory"/> impede histórico/nuvem do Windows.</summary>
     Task SetTextAsync(string text, bool excludeFromHistory);
 
+    /// <summary>Texto atual da área de transferência (null se não houver texto). Só deve ser chamado por ação explícita do usuário.</summary>
+    Task<string?> GetTextAsync();
+
     /// <summary>Aguarda o texto da área de transferência ser diferente de <paramref name="sentinel"/>. Retorna null se esgotar o tempo.</summary>
     Task<string?> WaitForTextOtherThanAsync(string sentinel, int timeoutMs, CancellationToken ct);
 }
@@ -54,4 +57,13 @@ public interface IUserNotifier
 public interface IConsentPrompt
 {
     Task<bool> AskAsync(string engineDisplayName, string privacyNote);
+}
+
+/// <summary>Tradução de uma mensagem recebida, pronta para ser exibida ao usuário.</summary>
+public sealed record IncomingTranslation(string Text, string EngineName, string? DetectedLanguage);
+
+/// <summary>Exibe a tradução de mensagens recebidas (janela flutuante que não rouba o foco).</summary>
+public interface ITranslationPresenter
+{
+    void Show(IncomingTranslation translation);
 }

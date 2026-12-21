@@ -10,7 +10,7 @@ campo de mensagem é substituído pela tradução em inglês. Você revisa e env
 - Gratuito: nenhum motor exige assinatura, cartão ou API paga.
 - Interface e mensagens em português do Brasil.
 
-> Status: **v0.1.0**. Veja o [ROADMAP](ROADMAP.md) e o [CHANGELOG](CHANGELOG.md).
+> Status: **v0.2.0**. Veja o [ROADMAP](ROADMAP.md) e o [CHANGELOG](CHANGELOG.md).
 
 ## Requisitos
 - Windows 10/11 (x64)
@@ -31,6 +31,12 @@ O executável fica em `src/QuickTranslate.App/bin/<Configuração>/net10.0-windo
 4. O campo passa a conter a tradução. Revise e pressione Enter.
 
 Opcional: ative **Traduzir e enviar** (`Ctrl+Alt+Enter`) em *Atalhos*. Ele envia a mensagem sem revisão.
+
+**Mensagens recebidas:** selecione o texto de outra pessoa (ou copie-o) e pressione **`Ctrl+Alt+R`**. A tradução
+aparece numa janela flutuante, com botão para copiar; nada é escrito no aplicativo.
+
+**Outros motores:** em *Motores de tradução* você pode configurar DeepL API Free (chave gratuita) e LibreTranslate
+(instância própria). Eles entram no fallback automático, na ordem escolhida.
 
 Por padrão os atalhos só funcionam no Discord (`Discord`, `DiscordPTB`, `DiscordCanary`); adicione outros em *Aplicativos*.
 

@@ -3,6 +3,38 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] — 2026-12-21
+
+Vários motores, tradução de mensagens recebidas e preservação de comandos de shell.
+
+### Adicionado
+- **Traduzir mensagem recebida** (`Ctrl+Alt+R`, ativável/desativável em Atalhos): lê a seleção atual (ou, sem
+  seleção, o texto que você já copiou), traduz para o idioma configurado (origem detectada automaticamente) e mostra
+  o resultado em uma **janela flutuante que não rouba o foco**, com botão **Copiar tradução**. Nada é escrito nem
+  enviado no aplicativo de origem; a área de transferência é restaurada. Respeita a lista de aplicativos, o
+  consentimento por motor e o limite de tamanho.
+- Motor **DeepL API Free** (oficial, 500 mil caracteres/mês; exige chave gratuita).
+- Motor **LibreTranslate** em instância própria (URL configurável; chave opcional). Instância em `localhost` é
+  tratada como local (o texto não sai do computador e não pede consentimento).
+- **Chaves de API** em Motores de tradução, guardadas com DPAPI (`secrets.dat`), nunca em `settings.json`; o campo
+  é limpo depois de salvar. Trocar o endereço do LibreTranslate **revoga** a autorização de envio dada ao servidor anterior.
+- Motores que precisam de configuração (`IsConfigured`) são ignorados pelo fallback até serem configurados, com
+  mensagem clara quando são os únicos habilitados.
+- **Fallback automático** entre motores reais (Google → DeepL → LibreTranslate, na ordem escolhida).
+- Preservação de **comandos Linux/macOS e PowerShell/cmd em texto corrido** (ex.: `sudo apt install nginx -y`,
+  `Get-ChildItem -Path C:\Temp -Recurse`, `$ ls -la | grep log`), com heurística conservadora para não tocar em
+  prosa ("o cat dorme", "quero ver o top 10").
+- Novos testes (191 no total).
+
+### Alterado
+- `IClipboardService` ganhou `GetTextAsync` (só chamado por ação explícita do usuário).
+- `ITranslationEngine` ganhou `IsConfigured` e `ConfigurationHint` (implementação padrão).
+
+### Não implementado (decisão registrada)
+- **MyMemory** foi avaliado e descartado como motor padrão: só aceita GET (o texto iria na URL), limite de ~500
+  bytes por requisição e 5 mil caracteres/dia anônimos. Veja ADR-012.
+- **Microsoft Translator**: exige conta Azure (cartão provável); fora do requisito "sem cartão".
+
 ## [0.1.0] — 2026-12-10
 
 Primeira versão funcional: traduzir o que se escreve (pt → en) no Discord com um atalho global.

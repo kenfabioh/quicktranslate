@@ -4,7 +4,7 @@
 ```powershell
 dotnet test tests/QuickTranslate.Tests
 ```
-Estado em v0.1.0: **129 testes, todos passando** (xUnit 2.9, `net10.0-windows`; sem bibliotecas de mock — apenas fakes em `Helpers/Fakes.cs`).
+Estado em v0.2.0: **191 testes, todos passando** (xUnit 2.9, `net10.0-windows`; sem bibliotecas de mock — apenas fakes em `Helpers/Fakes.cs`).
 
 ## O que é coberto automaticamente (Core)
 | Área | Arquivo | O que verifica |
@@ -14,6 +14,9 @@ Estado em v0.1.0: **129 testes, todos passando** (xUnit 2.9, `net10.0-windows`; 
 | Divisão de texto | `TextChunkerTests` | Reconstrução exata, limites, sem cortar emoji ao meio |
 | Serviço | `TranslationServiceTests` | Restauração, fallback entre motores, ordem, consentimento, ausência de motor, segmentação, glossário, log sem conteúdo, cancelamento |
 | Fluxo | `OutgoingWorkflowTests` | Substituição sem enviar, enviar com Enter, restauração do clipboard (inclusive em falha), app não permitido, troca de janela, campo vazio, limite de tamanho, modificadores presos, seleção vs. tudo, consentimento (pedir uma vez / negar), execução única, texto só com links/emojis |
+| Comandos de shell | `CommandProtectionTests` | Linux/PowerShell em texto corrido, linhas com prompt, comando com URL, crases, vários comandos, e prosa comum que **não** deve ser protegida |
+| Mensagens recebidas | `IncomingWorkflowTests` | Seleção vs. área de transferência, auto-detecção, não escreve no app, restaura clipboard, app não permitido, consentimento, limite de tamanho, conteúdo técnico preservado, log sem conteúdo |
+| DeepL / LibreTranslate | `DeepLEngineTests`, `LibreTranslateEngineTests`, `ConfigurableEngineFallbackTests` | Requisições (POST/JSON, cabeçalho, texto fora da URL), mapeamento de idiomas, erros HTTP sem vazar texto, loopback = local, motor não configurado ignorado, fallback entre motores |
 | Atalhos | `HotkeyGestureTests` | Parse/formatação, valores iguais aos do Win32 |
 | Configurações/segredos | `SettingsAndSecretsTests` | Padrões, ida-e-volta, arquivo corrompido, normalização, DPAPI (sem texto puro no arquivo) |
 
@@ -52,3 +55,19 @@ Alvo: janela própria de teste com `RichTextBox` (processo `powershell`, liberad
 
 ## Lacunas conhecidas (planejadas para 0.4.0)
 Testes automatizados da camada Windows (hotkey, clipboard, `SendInput`) e de UI; testes de integração contra motores reais (sujeitos a limites).
+
+## Validação ponta a ponta feita em 2026-12-21 (v0.2.0, alvo controlado)
+Alvo: janela própria com `RichTextBox` (processo `powershell`, liberado só via `QUICKTRANSLATE_DATA_DIR`), tradução real pelo Google.
+- ✅ `Ctrl+Alt+R` com texto selecionado em inglês (`... run sudo apt install nginx -y and then check https://example.com/status ...`)
+  → janela flutuante: `Olá a todos, executem sudo apt install nginx -y e verifiquem https://example.com/status antes da reunião de amanhã.`
+  (comando e URL preservados; log: `protegidos=2`, sem conteúdo).
+- ✅ O foco continuou na janela de origem; o botão "Copiar tradução" colocou o texto na área de transferência.
+- ✅ Telas *Motores de tradução* (campos de chave/endereço) e *Atalhos* inspecionadas visualmente.
+- ⚠️ Não validado: chave DeepL real, instância LibreTranslate real, `Ctrl+Alt+R` no Discord real, janela em múltiplos monitores/DPI.
+
+### Pendente de validação manual (0.2.0)
+1. No Discord, selecionar uma mensagem recebida e `Ctrl+Alt+R` → janela flutuante; "Copiar tradução".
+2. Sem seleção, com texto copiado → traduz o conteúdo da área de transferência.
+3. DeepL: salvar uma chave `:fx` real → "Testar motor"; remover a chave → motor volta a "não configurado".
+4. LibreTranslate local (`http://localhost:5000`) → sem pedido de consentimento; trocar a URL → consentimento pedido de novo.
+5. Fallback: Google bloqueado/offline + DeepL configurado → tradução sai pelo DeepL.

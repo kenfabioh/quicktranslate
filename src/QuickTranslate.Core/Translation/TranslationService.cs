@@ -52,9 +52,17 @@ public sealed class TranslationService
 
         var candidates = new List<ITranslationEngine>();
         ITranslationEngine? needsConsent = null;
+        ITranslationEngine? unconfigured = null;
         foreach (var id in options.EnabledEngineIds)
         {
             if (!_engines.TryGetValue(id, out var engine)) continue;
+            if (!engine.IsConfigured)
+            {
+                _log.Info($"Motor {engine.Id} ignorado: ainda não configurado.");
+                unconfigured ??= engine;
+                continue;
+            }
+
             if (engine.RequiresExternalService && !options.HasConsent(engine.Id))
             {
                 needsConsent ??= engine;
@@ -68,6 +76,8 @@ public sealed class TranslationService
         {
             if (needsConsent != null)
                 throw new ConsentRequiredException(needsConsent.Id, needsConsent.DisplayName, needsConsent.PrivacyNote);
+            if (unconfigured != null)
+                throw new NoEngineAvailableException($"O motor \"{unconfigured.DisplayName}\" ainda não foi configurado. {unconfigured.ConfigurationHint}");
             throw new NoEngineAvailableException();
         }
 

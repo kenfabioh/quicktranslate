@@ -22,6 +22,12 @@ public interface ITranslationEngine
     /// <summary>Texto curto, em português, explicando o que acontece com os dados enviados.</summary>
     string PrivacyNote { get; }
 
+    /// <summary>False se o motor precisa de configuração (chave de API, endereço) que ainda não foi informada.</summary>
+    bool IsConfigured => true;
+
+    /// <summary>Orientação, em português, de como configurar o motor (usada quando <see cref="IsConfigured"/> é falso).</summary>
+    string? ConfigurationHint => null;
+
     Task<TranslationResult> TranslateAsync(TranslationRequest request, CancellationToken cancellationToken);
 }
 
@@ -59,8 +65,8 @@ public sealed class ConsentRequiredException : Exception
 
 public sealed class NoEngineAvailableException : Exception
 {
-    public NoEngineAvailableException()
-        : base("Nenhum motor de tradução está habilitado. Habilite um em \"Motores de tradução\".") { }
+    public NoEngineAvailableException(string? detail = null)
+        : base(detail ?? "Nenhum motor de tradução está habilitado. Habilite um em \"Motores de tradução\".") { }
 }
 
 public sealed class AllEnginesFailedException : Exception

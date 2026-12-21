@@ -2,12 +2,12 @@
 
 Aplicativo Windows (C# / .NET 10 / WPF / MVVM) que traduz o que o usuário escreve no Discord (e, no futuro,
 outros apps) por atalho global. **Toda a comunicação com o usuário e toda a interface em português do Brasil.**
-Estado atual: **v0.1.0** (veja `ROADMAP.md` para o que vem a seguir e `CHANGELOG.md` para o que existe).
+Estado atual: **v0.2.0** (veja `ROADMAP.md` para o que vem a seguir e `CHANGELOG.md` para o que existe).
 
 ## Comandos
 ```powershell
 dotnet build QuickTranslate.slnx          # compila tudo (TreatWarningsAsErrors = true)
-dotnet test tests/QuickTranslate.Tests    # 129 testes xUnit
+dotnet test tests/QuickTranslate.Tests    # 191 testes xUnit
 dotnet run --project src/QuickTranslate.App
 ```
 Para rodar o app sem tocar nas configurações reais: `$env:QUICKTRANSLATE_DATA_DIR = "<pasta>"` antes de iniciar.
@@ -37,7 +37,8 @@ A política de execução do PowerShell bloqueia arquivos `.ps1`: rode comandos 
 
 ## Convenções
 - Nullable habilitado, warnings são erros. Idioma dos comentários/strings de UI: português do Brasil.
-- Novo motor = implementar `ITranslationEngine`, registrar em `App.xaml.cs`, testar com `StubHandler`/`FakeEngine`.
+- Novo motor = implementar `ITranslationEngine` (use `IsConfigured` se exigir chave/URL; chaves só via `ISecretStore`),
+  registrar em `App.xaml.cs`, testar com `StubHandler`/`FakeEngine`. Texto do usuário nunca vai na URL nem nas mensagens de erro.
 - Nova configuração: propriedade em `AppSettings` + `Normalize()` + VM (`SetSetting`) + teste em `SettingsStoreTests`.
 - Em XAML/WPF: `System.Windows.Forms`/`System.Drawing` foram removidos dos usings implícitos (ambiguidade);
   `System.IO` também não é implícito no WPF — importe explicitamente.
@@ -45,8 +46,9 @@ A política de execução do PowerShell bloqueia arquivos `.ps1`: rode comandos 
   (documente em `docs/TESTING.md`).
 
 ## Próximos passos (resumo do ROADMAP)
-v0.2.0: 2º/3º motor gratuito + UI de chaves, fallback real, tradução de mensagens recebidas com janela
-flutuante, comandos Linux/PowerShell em texto corrido. Pendente da 0.1.0: validar no Discord real.
+v0.3.0: tradução offline (Argos/Ollama), glossário com tradução personalizada, perfis por aplicativo, detecção
+de idioma ponta a ponta. Pendente da 0.2.0: validação manual (Ctrl+Alt+R no Discord, DeepL/LibreTranslate reais).
+A 0.1.0 foi validada no Discord real em 21/12/2026 (veja docs/TESTING.md).
 
 ## Problemas conhecidos
 Ver `ROADMAP.md#problemas-conhecidos` (Google não oficial com 429 intermitente; UIPI com Discord elevado;

@@ -10,13 +10,14 @@ Legenda: ✅ feito · 🚧 parcial · ⏳ planejado
 Adiantado da 0.2.0: proteção de conteúdo (URLs, menções, emojis, código, caminhos, IPs, arquivos, glossário simples)
 e infraestrutura de fallback entre motores (testada com motores falsos; só há um motor real).
 
-## v0.2.0 — Vários motores e mensagens recebidas ⏳
-- ⏳ Segundo e terceiro motores gratuitos (candidatos abaixo) e UI de chave de API (DPAPI)
-- ⏳ Fallback automático com mais de um motor real
-- ⏳ Tradução de mensagens recebidas: atalho que lê a seleção/área de transferência e traduz para o português
-- ⏳ Janela flutuante (sem roubar foco) com botão de copiar
-- 🚧 Preservação de conteúdo técnico: faltam **comandos Linux/PowerShell** em texto corrido (hoje só dentro de
-  crases/blocos de código)
+## v0.2.0 — Vários motores e mensagens recebidas ✅ (falta validação manual no Discord)
+- ✅ DeepL API Free e LibreTranslate (instância própria) + UI de chave de API (DPAPI)
+- ✅ Fallback automático com mais de um motor real
+- ✅ Tradução de mensagens recebidas: atalho `Ctrl+Alt+R` lê a seleção/área de transferência e traduz para o português
+- ✅ Janela flutuante (sem roubar foco) com botão de copiar
+- ✅ Preservação de comandos Linux/PowerShell em texto corrido (heurística; veja ADR-013)
+- ⚠️ DeepL/LibreTranslate foram testados só com HTTP simulado (sem chave/instância reais); a janela flutuante e o
+  atalho foram validados ponta a ponta em alvo controlado, não no Discord real (docs/TESTING.md)
 
 ## v0.3.0 — Offline, glossário e perfis ⏳
 - ⏳ Tradução offline (Argos Translate e/ou Ollama com modelo ≤ 4B para 4 GB de VRAM)
@@ -34,15 +35,16 @@ e infraestrutura de fallback entre motores (testada com motores falsos; só há 
 | Motor | Gratuito sem cartão? | Situação |
 |---|---|---|
 | Google (endpoint não oficial) | Sim, sem chave | **Implementado.** Sem termos/limites publicados; 429 intermitente observado |
-| DeepL API Free | 500 mil car./mês | v0.2.0 candidato; exige cadastro e chave (cartão: confirmar no cadastro) |
-| LibreTranslate | Só instância própria | Instância pública exige chave paga; self-hosted (AGPLv3) gratuito |
+| DeepL API Free | 500 mil car./mês | **Implementado (0.2.0)**; exige cadastro e chave (cartão: confirmar no cadastro) |
+| LibreTranslate | Só instância própria | **Implementado (0.2.0)** com URL própria; instância pública exige chave paga; self-hosted (AGPLv3) gratuito |
+| MyMemory | 5 mil car./dia anônimo | Descartado: só GET (texto na URL), ~500 bytes por requisição (ADR-012) |
 | Microsoft Translator (Azure F0) | 2 mi car./mês | Exige conta Azure (cartão provável); endpoint do Edge é não oficial e foi descartado |
 | Argos Translate | Sim, offline | v0.3.0; Python; licença MIT/CC0; manutenção incerta em 2026 |
 | Ollama (local) | Sim | v0.3.0; não instalado na máquina; 4 GB de VRAM → modelos ≤ 4B (ex.: gemma3:4b) |
 
 ## Problemas conhecidos
 1. **Google não oficial pode limitar (HTTP 429) ou mudar sem aviso.** Mitigação: tentativas com espera;
-   fallback chega com o segundo motor (0.2.0).
+   o fallback para DeepL/LibreTranslate existe desde a 0.2.0 (se configurados).
 2. **Discord em modo administrador**: o Windows (UIPI) bloqueia teclas simuladas por um app sem privilégios.
    O app avisa quando `SendInput` falha; execute ambos no mesmo nível.
 3. **Backup da área de transferência é "o melhor possível"**: formatos privados de renderização tardia
@@ -54,3 +56,7 @@ e infraestrutura de fallback entre motores (testada com motores falsos; só há 
 7. Atalhos `Ctrl+Alt+<letra>` equivalem a `AltGr+<letra>` em alguns teclados; o padrão `T` não produz caractere
    no ABNT2, mas conflitos são sinalizados na tela de Atalhos.
 7. A barra de título nativa segue o tema do Windows, não o escolhido no app (ex.: app claro com Windows escuro).
+8. A detecção de comandos em texto corrido é uma **heurística**: um comando raro ou escrito de forma incomum pode
+   ser traduzido, e prosa que imita um comando pode ser preservada. Use crases/blocos de código para garantir.
+9. A janela de tradução recebida aparece no canto inferior direito da área de trabalho principal e fica sobre
+   outras janelas; aplicativos em tela cheia exclusiva podem escondê-la.

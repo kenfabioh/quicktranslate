@@ -5,6 +5,13 @@ using System.Text.Json;
 
 namespace QuickTranslate.Core.Security;
 
+/// <summary>Nomes dos segredos guardados (chaves de API).</summary>
+public static class SecretNames
+{
+    public const string DeepLApiKey = "deepl-api-key";
+    public const string LibreTranslateApiKey = "libretranslate-api-key";
+}
+
 /// <summary>Armazenamento de segredos (chaves de API). Nunca grava em texto puro.</summary>
 public interface ISecretStore
 {

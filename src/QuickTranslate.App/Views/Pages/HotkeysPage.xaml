@@ -24,6 +24,18 @@
             </StackPanel>
         </Border>
 
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Traduzir mensagem recebida" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="Selecione a mensagem de outra pessoa (ou copie-a) e use o atalho: a tradução aparece em uma janela flutuante, com botão de copiar. Nada é escrito no aplicativo." />
+                <CheckBox Content="Ativar atalho de traduzir mensagem recebida" IsChecked="{Binding TranslateIncomingEnabled}" Margin="0,0,0,10" />
+                <ctl:HotkeyBox Gesture="{Binding TranslateIncoming, Mode=TwoWay}" HorizontalAlignment="Left"
+                               IsEnabled="{Binding TranslateIncomingEnabled}" AutomationProperties.Name="Atalho de traduzir mensagem recebida" />
+                <TextBlock Text="{Binding TranslateIncomingStatus}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
         <TextBlock Text="Clique na caixa e pressione a combinação desejada (ao menos um entre Ctrl, Alt, Shift ou Win, mais uma tecla)." Style="{StaticResource Hint}" />
         <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}"
                    Visibility="{Binding Error, Converter={x:Static pages:NullToVisibilityConverter.Instance}}" />

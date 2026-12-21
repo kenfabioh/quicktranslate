@@ -117,6 +117,8 @@ internal sealed class FakeDesktop : IClipboardService, IKeyboardInput
         return Task.CompletedTask;
     }
 
+    public Task<string?> GetTextAsync() => Task.FromResult(ClipboardText);
+
     public Task<string?> WaitForTextOtherThanAsync(string sentinel, int timeoutMs, CancellationToken ct) =>
         Task.FromResult(ClipboardText != sentinel ? ClipboardText : null);
 
@@ -158,4 +160,10 @@ internal sealed class FakeConsent : IConsentPrompt
         Asked++;
         return Task.FromResult(Answer);
     }
+}
+
+internal sealed class FakePresenter : ITranslationPresenter
+{
+    public List<IncomingTranslation> Shown { get; } = new();
+    public void Show(IncomingTranslation translation) => Shown.Add(translation);
 }

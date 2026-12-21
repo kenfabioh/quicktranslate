@@ -18,6 +18,7 @@ public sealed class AppSettings
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public GeneralSettings General { get; set; } = new();
     public LanguageSettings Languages { get; set; } = new();
+    public EngineOptions EngineOptions { get; set; } = new();
     public List<EngineEntry> Engines { get; set; } = new() { new EngineEntry(Translation.GoogleTranslateEngine.EngineId, true) };
     public HotkeySettings Hotkeys { get; set; } = new();
     public AppsSettings Apps { get; set; } = new();
@@ -36,6 +37,8 @@ public sealed class AppSettings
         Privacy ??= new();
         Advanced ??= new();
         Engines ??= new();
+        EngineOptions ??= new();
+        EngineOptions.LibreTranslateUrl = EngineOptions.LibreTranslateUrl?.Trim() ?? string.Empty;
         Apps.AllowedProcesses ??= new();
         Glossary.ProtectedTerms ??= new();
         Privacy.ConsentedEngines ??= new();
@@ -46,6 +49,7 @@ public sealed class AppSettings
 
         if (!HotkeyGesture.TryParse(Hotkeys.TranslateReplace, out _)) Hotkeys.TranslateReplace = HotkeySettings.DefaultTranslateReplace;
         if (!HotkeyGesture.TryParse(Hotkeys.TranslateAndSend, out _)) Hotkeys.TranslateAndSend = HotkeySettings.DefaultTranslateAndSend;
+        if (!HotkeyGesture.TryParse(Hotkeys.TranslateIncoming, out _)) Hotkeys.TranslateIncoming = HotkeySettings.DefaultTranslateIncoming;
 
         Advanced.PasteDelayMs = Math.Clamp(Advanced.PasteDelayMs, 50, 2000);
         Advanced.CopyTimeoutMs = Math.Clamp(Advanced.CopyTimeoutMs, 100, 3000);
@@ -91,15 +95,27 @@ public sealed class LanguageSettings
 
 public sealed record EngineEntry(string Id, bool Enabled);
 
+/// <summary>Opções não secretas dos motores. Chaves de API ficam no armazenamento DPAPI, nunca aqui.</summary>
+public sealed class EngineOptions
+{
+    /// <summary>Endereço da instância LibreTranslate (ex.: http://localhost:5000). Vazio = motor não configurado.</summary>
+    public string LibreTranslateUrl { get; set; } = string.Empty;
+}
+
 public sealed class HotkeySettings
 {
     public const string DefaultTranslateReplace = "Ctrl+Alt+T";
     public const string DefaultTranslateAndSend = "Ctrl+Alt+Enter";
+    public const string DefaultTranslateIncoming = "Ctrl+Alt+R";
 
     public string TranslateReplace { get; set; } = DefaultTranslateReplace;
     /// <summary>Traduz e pressiona Enter. Desligado por padrão: o usuário precisa ativar explicitamente.</summary>
     public bool TranslateAndSendEnabled { get; set; }
     public string TranslateAndSend { get; set; } = DefaultTranslateAndSend;
+
+    /// <summary>Traduz a mensagem recebida (seleção ou área de transferência) e mostra em uma janela flutuante.</summary>
+    public bool TranslateIncomingEnabled { get; set; } = true;
+    public string TranslateIncoming { get; set; } = DefaultTranslateIncoming;
 }
 
 public sealed class AppsSettings
