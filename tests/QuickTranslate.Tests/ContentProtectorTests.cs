@@ -92,7 +92,7 @@ public class ContentProtectorTests
         Assert.Contains(expected, ProtectedTexts(Protect(text), ProtectedKind.IpAddress));
 
     [Theory]
-    [InlineData(@"abra C:\Users\Fabio\Documents\relatorio.docx agora", @"C:\Users\Fabio\Documents\relatorio.docx")]
+    [InlineData(@"abra C:\Users\Usuario\Documents\relatorio.docx agora", @"C:\Users\Usuario\Documents\relatorio.docx")]
     [InlineData(@"veja ""C:\Program Files\App\app.exe"" lá", @"""C:\Program Files\App\app.exe""")]
     [InlineData(@"copie \\servidor\share\pasta", @"\\servidor\share\pasta")]
     [InlineData(@"use %APPDATA%\QuickTranslate hoje", @"%APPDATA%\QuickTranslate")]
