@@ -11,9 +11,9 @@
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button Content="&#xE70E;" FontFamily="Segoe MDL2 Assets" Command="{Binding MoveUpCommand}" ToolTip="Mover para cima (maior prioridade)"
-                                            AutomationProperties.Name="Mover para cima" Width="34" Margin="0,0,4,0" />
+                                            AutomationProperties.Name="Mover para cima" Width="38" Height="32" Padding="0" FontSize="14" Margin="0,0,4,0" />
                                     <Button Content="&#xE70D;" FontFamily="Segoe MDL2 Assets" Command="{Binding MoveDownCommand}" ToolTip="Mover para baixo"
-                                            AutomationProperties.Name="Mover para baixo" Width="34" />
+                                            AutomationProperties.Name="Mover para baixo" Width="38" Height="32" Padding="0" FontSize="14" />
                                 </StackPanel>
                                 <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" />
