@@ -29,12 +29,19 @@ Alvo: janela própria de teste com `RichTextBox` (processo `powershell`, liberad
 - ⚠️ O Google respondeu HTTP 429 em uma execução; o retry educado foi adicionado depois e a repetição funcionou.
 
 ## Validação manual pendente
-Não foi feita no Discord real (para não digitar na conta do usuário). Checklist:
-1. Abrir o Discord (app oficial), digitar uma mensagem em português, `Ctrl+Alt+T` → o campo deve conter o inglês; nada enviado.
+### Validada no Discord real em 21/12/2026 (feita pelo usuário, build Debug 0.1.0, Discord 1.0.9275)
+- ✅ Item 1: `Ctrl+Alt+T` no Discord traduziu o rascunho pt→en (3 execuções com `Success`; 5 a 48 caracteres; captura em ~100–200 ms; tradução 0,1–2 s). O usuário confirmou o resultado no campo.
+- ✅ Consentimento do Google pedido na 1ª vez e concedido; as execuções seguintes não perguntaram de novo.
+- ✅ Item 5: atalho ignorado em outros aplicativos (`explorer`, `Notepad` → `AppNotAllowed`).
+- O log (somente metadados) confirma que nenhum conteúdo de mensagem foi registrado.
+- ⚠️ Os textos testados tinham `protegidos=0` no log: menções, links, emoji, código e Markdown **não** foram exercitados no Discord real (só no teste de ponta a ponta com janela própria). Itens 2–4 e 6–12 continuam sem validação manual.
+
+### Restante do checklist
+1. ~~Abrir o Discord e traduzir com `Ctrl+Alt+T`~~ (validado acima).
 2. Mensagem com `@alguém`, `#canal`, emoji personalizado, link, bloco de código e `**negrito**` → tudo preservado.
 3. Mensagem de várias linhas (Shift+Enter) → quebras preservadas.
 4. Trocar de janela durante a tradução → aviso "janela ativa mudou" e nenhum texto colado.
-5. Em outro aplicativo (ex.: Bloco de Notas) → atalho ignorado com aviso.
+5. ~~Em outro aplicativo (ex.: Bloco de Notas) → atalho ignorado com aviso.~~ (validado acima)
 6. Ativar "traduzir e enviar" → a mensagem é enviada exatamente uma vez.
 7. Discord executado como administrador → aviso de bloqueio do Windows (UIPI).
 8. Ícone da bandeja: menu (Abrir/Sair), clique abre a janela; fechar a janela mantém na bandeja.
