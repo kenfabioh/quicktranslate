@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar (warnings são erros)
+        run: dotnet build QuickTranslate.slnx -c Release
+      # Os testes de Integration usam hotkeys e área de transferência reais e exigem uma sessão de usuário interativa;
+      # eles rodam localmente (veja docs/TESTING.md).
+      - name: Testar
+        run: dotnet test tests/QuickTranslate.Tests -c Release --no-build --filter "FullyQualifiedName!~Integration"

@@ -21,6 +21,7 @@ A política de execução do PowerShell bloqueia arquivos `.ps1`: rode comandos 
   (`Services/`), `Interop/NativeMethods.cs`, ViewModels, Views/Pages, `App.xaml.cs` (composition root manual).
 - `src/QuickTranslate.Setup`: `Setup.exe` (instalador por usuário; lógica em `Core/Installation`).
 - `tests/QuickTranslate.Tests`: testa o Core com fakes (`Helpers/Fakes.cs`) e a camada Windows em `Integration/` (hotkey, clipboard, atalhos reais). `SendInput` em apps reais é validado manualmente.
+- CI/Release: `.github/workflows/` (tag `vX.Y.Z` publica `Setup.exe` + `update.json` no GitHub; ADR-021).
 - Detalhes: `docs/ARCHITECTURE.md`; decisões: `docs/DECISIONS.md`; testes: `docs/TESTING.md`.
 
 ## Regras invioláveis (privacidade e segurança)

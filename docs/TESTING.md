@@ -115,3 +115,6 @@ artifacts\setup\Setup.exe /silent /uninstall   # (use o Setup.exe da pasta insta
 - ✅ **Glossário + perfil de ponta a ponta** (Ctrl+Alt+T real em janela-alvo própria, processo `powershell`, motor Google): "servidor" → "server" (sem perfil) e, com perfil de destino `es`, a frase sai em espanhol mantendo "server"; `sudo systemctl restart nginx` e a URL ficam intactos (`protegidos=3`); texto só com o termo é resolvido sem chamar o motor; o log só tem metadados.
 - ⚠️ Observação de qualidade: com o termo do glossário substituído por marcador, o Google às vezes omite o artigo ("O servidor caiu" → "server fell yesterday."). É limitação do marcador com o motor não oficial; revise antes de enviar.
 - ⚠️ Ainda manual: Discord real (Ctrl+Alt+R, glossário/perfil), Ollama real, DeepL/LibreTranslate reais, reinício do Windows com autostart, SmartScreen.
+
+### Workflows do GitHub Actions
+- `ci.yml` (push/PR): build + testes sem a pasta `Integration`. `release.yml` (tag `v*`): publica a release. Teste do empacotamento sem publicar: Actions → Release → *Run workflow* (gera o artefato `teste-release`).

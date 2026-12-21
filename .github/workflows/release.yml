@@ -1,0 +1,95 @@
+name: Release
+
+# Publica uma release ao criar uma tag vX.Y.Z (ou vX.Y.Z-beta.1 para pré-lançamento):
+#   git tag v0.5.0 && git push origin v0.5.0
+# Gera o Setup.exe, o update.json (manifesto que o app lê em Sobre → Atualizações) e as notas a partir do CHANGELOG.
+# Execução manual (workflow_dispatch) faz só o teste do empacotamento e não publica nada.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão de teste (X.Y.Z); nada é publicado'
+        default: '0.0.0-teste'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Definir versão
+        shell: pwsh
+        env:
+          RAW_VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+        run: |
+          if ($env:RAW_VERSION -notmatch '^v?(\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?)$') { throw "Versão inválida: $env:RAW_VERSION" }
+          $v = $Matches[1]
+          "VERSION=$v" >> $env:GITHUB_ENV
+          (Get-Content Directory.Build.props -Raw) -replace '<Version>[^<]*</Version>', "<Version>$v</Version>" | Set-Content Directory.Build.props -NoNewline
+          Get-Content Directory.Build.props | Select-String '<Version>'
+
+      - name: Compilar e testar
+        run: |
+          dotnet build QuickTranslate.slnx -c Release
+          dotnet test tests/QuickTranslate.Tests -c Release --no-build --filter "FullyQualifiedName!~Integration"
+
+      - name: Gerar o instalador
+        run: dotnet publish src/QuickTranslate.Setup -c Release -r win-x64 --self-contained false -p:BuildPayload=true -p:PublishSingleFile=true -o artifacts/setup
+
+      - name: Gerar manifesto e notas
+        shell: pwsh
+        run: |
+          $name = "QuickTranslate-Setup-$env:VERSION.exe"
+          Copy-Item artifacts/setup/Setup.exe "artifacts/$name"
+          $file = Get-Item "artifacts/$name"
+          $sha = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$env:VERSION/$name"
+          [ordered]@{
+            version = $env:VERSION
+            url     = $url
+            sha256  = $sha
+            size    = $file.Length
+            notes   = 'Veja as novidades no CHANGELOG do repositório.'
+          } | ConvertTo-Json | Set-Content artifacts/update.json -Encoding utf8
+
+          $changelog = Get-Content CHANGELOG.md -Raw
+          $m = [regex]::Match($changelog, "(?ms)^## \[$([regex]::Escape($env:VERSION))\].*?(?=^## \[|\z)")
+          $body = if ($m.Success) { $m.Value.Trim() } else { "## QuickTranslate $env:VERSION" }
+          $notes = @(
+            $body, '',
+            '**Requisitos:** Windows 10/11 e .NET 10 Desktop Runtime. O instalador não é assinado: o SmartScreen pode avisar "aplicativo não reconhecido" (Mais informações → Executar assim mesmo).',
+            '', "SHA-256 de ``$name``:", '```', $sha, '```'
+          ) -join "`n"
+          Set-Content artifacts/notes.md $notes -Encoding utf8
+          Get-Content artifacts/update.json
+
+      - name: Publicar release
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ghArgs = @("v$env:VERSION", "artifacts/QuickTranslate-Setup-$env:VERSION.exe", 'artifacts/update.json',
+                    '--title', "QuickTranslate $env:VERSION", '--notes-file', 'artifacts/notes.md', '--verify-tag')
+          if ($env:VERSION -like '*-*') { $ghArgs += '--prerelease' }
+          gh release create @ghArgs
+
+      - name: Guardar arquivos do teste (sem publicar)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: teste-release
+          path: |
+            artifacts/QuickTranslate-Setup-*.exe
+            artifacts/update.json
+            artifacts/notes.md
+          retention-days: 3

@@ -156,3 +156,12 @@ no `publish` por ser gratuito. `TieredPGO=0`, `TieredCompilation=0` não ajudara
 `EmptyWorkingSet` após 4 s de repouso → conjunto de trabalho de ~5–7 MB (as páginas voltam sob demanda). Memória privada
 confirmada permanece ~53 MB (é o runtime/WPF). Sem *trimming* de assemblies: WPF e `CommunityToolkit.Mvvm` usam reflexão/XAML e o
 ganho não compensa o risco.
+
+## ADR-021 — Releases e servidor de atualização no GitHub (2026-12-21)
+**Decisão.** O repositório é público (`kenfabioh/quicktranslate`) e uma tag `vX.Y.Z` dispara `.github/workflows/release.yml`: compila,
+roda os testes (sem `Integration`, que exigem sessão interativa), gera `QuickTranslate-Setup-X.Y.Z.exe`, `update.json` (versão, URL, SHA-256, tamanho)
+e as notas (seção do CHANGELOG + hash) e publica a release (pré-lançamento se a versão tiver sufixo). A versão vem da tag (reescreve
+`Directory.Build.props` só no runner). O app lê `https://github.com/kenfabioh/quicktranslate/releases/latest/download/update.json`
+(o `latest` ignora pré-lançamentos). `ci.yml` compila e testa a cada push/PR.
+**Limites.** Repositório privado não serve como fonte (404 sem autenticação). O hash vem da mesma release: integridade, não autoria
+(ADR-019). Quem controlar o repositório controla as atualizações: proteja a conta (2FA) e a branch `main`.

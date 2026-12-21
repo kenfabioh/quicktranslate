@@ -75,3 +75,11 @@ Defina `QUICKTRANSLATE_DATA_DIR` para usar outra pasta (modo portátil/testes).
 Gere o instalador com `dotnet publish src/QuickTranslate.Setup -c Release -r win-x64 --self-contained false -p:BuildPayload=true -p:PublishSingleFile=true`
 e execute `Setup.exe` (instala só para o seu usuário, sem administrador; requer o .NET 10 Desktop Runtime).
 Em *Sobre → Atualizações* você pode, opcionalmente, informar a URL de um manifesto para verificar novas versões (só ao clicar; o download é conferido por SHA-256).
+
+## Releases e atualizações
+Crie uma tag para publicar uma versão (o GitHub Actions gera o `Setup.exe`, o `update.json` e as notas a partir do CHANGELOG):
+```powershell
+git tag v0.5.0
+git push origin v0.5.0
+```
+Em *Sobre → Atualizações*, informe `https://github.com/kenfabioh/quicktranslate/releases/latest/download/update.json`.
