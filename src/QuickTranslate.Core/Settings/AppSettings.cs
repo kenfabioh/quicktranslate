@@ -39,7 +39,11 @@ public sealed class AppSettings
         Engines ??= new();
         EngineOptions ??= new();
         EngineOptions.LibreTranslateUrl = EngineOptions.LibreTranslateUrl?.Trim() ?? string.Empty;
+        EngineOptions.OllamaUrl = string.IsNullOrWhiteSpace(EngineOptions.OllamaUrl) ? "http://localhost:11434" : EngineOptions.OllamaUrl.Trim();
+        EngineOptions.OllamaModel = EngineOptions.OllamaModel?.Trim() ?? string.Empty;
         Apps.AllowedProcesses ??= new();
+        Apps.Profiles ??= new();
+        Glossary.Entries ??= new();
         Glossary.ProtectedTerms ??= new();
         Privacy.ConsentedEngines ??= new();
 
@@ -58,11 +62,26 @@ public sealed class AppSettings
 
         Apps.AllowedProcesses = Apps.AllowedProcesses
             .Select(NormalizeProcessName).Where(p => p.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        Glossary.Entries = Glossary.Entries
+            .Where(e => e != null && !string.IsNullOrWhiteSpace(e.Term) && e.Translation != null)
+            .Select(e => new GlossaryEntry(e.Term.Trim(), e.Translation.Trim()))
+            .GroupBy(e => e.Term, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+        Apps.Profiles = Apps.Profiles
+            .Where(p => p != null && !string.IsNullOrWhiteSpace(p.Process))
+            .Select(p => { p.Process = NormalizeProcessName(p.Process); return p; })
+            .GroupBy(p => p.Process, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         Glossary.ProtectedTerms = Glossary.ProtectedTerms
             .Select(t => t?.Trim() ?? string.Empty).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         // Garante que o motor padrão exista na lista (arquivo antigo/vazio).
         if (Engines.Count == 0) Engines.Add(new EngineEntry(Translation.GoogleTranslateEngine.EngineId, true));
+    }
+
+    /// <summary>Perfil do aplicativo, se houver.</summary>
+    public AppProfile? ProfileFor(string? processName)
+    {
+        var name = NormalizeProcessName(processName);
+        return name.Length == 0 ? null : Apps.Profiles.FirstOrDefault(p => string.Equals(p.Process, name, StringComparison.OrdinalIgnoreCase));
     }
 
     public static string NormalizeProcessName(string? name)
@@ -100,6 +119,12 @@ public sealed class EngineOptions
 {
     /// <summary>Endereço da instância LibreTranslate (ex.: http://localhost:5000). Vazio = motor não configurado.</summary>
     public string LibreTranslateUrl { get; set; } = string.Empty;
+
+    /// <summary>Endereço do Ollama (padrão: instância local).</summary>
+    public string OllamaUrl { get; set; } = "http://localhost:11434";
+
+    /// <summary>Modelo do Ollama (ex.: gemma3:4b). Vazio = motor não configurado.</summary>
+    public string OllamaModel { get; set; } = string.Empty;
 }
 
 public sealed class HotkeySettings
@@ -118,8 +143,24 @@ public sealed class HotkeySettings
     public string TranslateIncoming { get; set; } = DefaultTranslateIncoming;
 }
 
+/// <summary>Ajustes específicos de um aplicativo (campos nulos/vazios herdam a configuração global).</summary>
+public sealed class AppProfile
+{
+    /// <summary>Nome do processo (sem ".exe").</summary>
+    public string Process { get; set; } = string.Empty;
+    public string? OutgoingSource { get; set; }
+    public string? OutgoingTarget { get; set; }
+    public string? IncomingTarget { get; set; }
+
+    /// <summary>Motor tentado primeiro neste aplicativo; os demais motores habilitados continuam como fallback.</summary>
+    public string? PreferredEngine { get; set; }
+}
+
 public sealed class AppsSettings
 {
+    /// <summary>Perfis por aplicativo (idiomas e motor preferido).</summary>
+    public List<AppProfile> Profiles { get; set; } = new();
+
     /// <summary>Se verdadeiro, os atalhos só funcionam quando um dos aplicativos abaixo está em primeiro plano.</summary>
     public bool RestrictToApps { get; set; } = true;
 
@@ -127,8 +168,14 @@ public sealed class AppsSettings
     public List<string> AllowedProcesses { get; set; } = new() { "Discord", "DiscordPTB", "DiscordCanary" };
 }
 
+/// <summary>Tradução personalizada: sempre que <see cref="Term"/> aparecer, usa <see cref="Translation"/>.</summary>
+public sealed record GlossaryEntry(string Term, string Translation);
+
 public sealed class GlossarySettings
 {
+    /// <summary>Termos com tradução fixa (ex.: "servidor" → "server").</summary>
+    public List<GlossaryEntry> Entries { get; set; } = new();
+
     /// <summary>Termos que nunca devem ser traduzidos (nomes de produtos, jargão técnico).</summary>
     public List<string> ProtectedTerms { get; set; } = new();
 }

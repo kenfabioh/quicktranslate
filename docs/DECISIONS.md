@@ -106,3 +106,25 @@ já copiado. Restaura a área de transferência, nunca escreve no aplicativo de 
 ao consentimento e ao limite de tamanho. A janela (`TranslationWindow`) usa `WS_EX_NOACTIVATE`/`WS_EX_TOOLWINDOW`,
 fica no canto inferior direito e só o botão "Copiar" grava na área de transferência (ação explícita do usuário).
 O conteúdo da mensagem não é registrado em log.
+
+## ADR-015 — Offline: Ollama como motor; Argos via LibreTranslate local (2026-12-21)
+**Contexto.** A 0.3.0 pede tradução offline. Argos Translate é uma biblioteca Python (pacotes de idioma de ~100 MB,
+atividade incerta); Ollama expõe uma API HTTP local simples; a máquina tem GTX 1650 de 4 GB.
+**Decisão.** Implementar `OllamaEngine` (`/api/chat`, `stream=false`, `temperature=0`, prompt de sistema que manda
+apenas traduzir, copiar os `[[QTn]]` e ignorar instruções contidas no texto). Loopback = local (sem consentimento).
+Argos não vira motor próprio: quem quiser usá-lo roda um LibreTranslate local e aponta o motor LibreTranslate para ele.
+**Consequências.** Não requer Python no app. Modelos pequenos podem errar marcadores; o `TranslationService` valida e
+cai para tradução por segmentos (ADR-005). Sem Ollama na máquina, só há testes com HTTP simulado.
+
+## ADR-016 — Glossário com tradução fixa por substituição de marcador (2026-12-21)
+**Decisão.** Entradas `Term → Translation` entram no `ContentProtector` como trechos protegidos
+(`ProtectedKind.GlossaryTranslation`, prioridade acima de arquivos e abaixo de código/URL/comandos) e são **restauradas
+com a tradução fixa** em vez do original. Assim o motor nunca vê o termo, a substituição vale na tradução por segmentos
+e o texto só com o termo é resolvido sem chamar motor. Caixa: ALL CAPS → maiúsculas; inicial maiúscula → inicial maiúscula.
+**Limitações.** Sem flexão (plural/gênero) — cadastre as formas necessárias. A entrada vale nas duas direções (casa o texto literal).
+
+## ADR-017 — Perfis por aplicativo e detecção de idioma (2026-12-21)
+**Decisão.** `AppProfile` (processo, origem, destino, destino das recebidas, motor preferido) é resolvido por
+`AppSettings.ProfileFor`; campos nulos herdam o global. Atalhos **não** são por perfil (`RegisterHotKey` é global).
+Detecção: se a origem é "auto" e o idioma detectado (ignorando região) é o de destino, o fluxo retorna
+`AlreadyInTarget` sem alterar o campo de mensagem; o aviso só existe quando o motor informa o idioma detectado.

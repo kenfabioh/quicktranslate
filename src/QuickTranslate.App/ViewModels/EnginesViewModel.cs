@@ -34,17 +34,30 @@ public sealed partial class EngineItemViewModel : ObservableObject
     };
 
     public bool UsesApiKey => SecretName != null;
-    public bool UsesUrl => Id == LibreTranslateEngine.EngineId;
+    public bool UsesUrl => Id is LibreTranslateEngine.EngineId or OllamaEngine.EngineId;
+    public bool UsesModel => Id == OllamaEngine.EngineId;
+    public bool HasConfig => UsesApiKey || UsesUrl;
+    public string UrlLabel => Id == OllamaEngine.EngineId ? "Endereço do Ollama" : "Endereço da instância";
     public string KeyLabel => Id == LibreTranslateEngine.EngineId ? "Chave de API (opcional)" : "Chave de API (termina em :fx)";
     public string KeyStatus => _owner.HasKey(this) ? "Chave salva (protegida pelo Windows)." : "Nenhuma chave salva.";
     public string ConfigStatus => Engine.IsConfigured ? "Configurado." : Engine.ConfigurationHint ?? "Requer configuração.";
 
     public string Url
     {
-        get => _owner.LibreUrl;
+        get => _owner.UrlOf(Id);
         set
         {
-            _owner.SetLibreUrl(value);
+            _owner.SetUrl(Id, value);
+            RefreshConfig();
+        }
+    }
+
+    public string Model
+    {
+        get => _owner.ModelOf();
+        set
+        {
+            _owner.SetModel(value);
             RefreshConfig();
         }
     }
@@ -52,6 +65,7 @@ public sealed partial class EngineItemViewModel : ObservableObject
     internal void RefreshConfig()
     {
         OnPropertyChanged(nameof(Url));
+        OnPropertyChanged(nameof(Model));
         OnPropertyChanged(nameof(KeyStatus));
         OnPropertyChanged(nameof(ConfigStatus));
         OnPropertyChanged(nameof(PrivacyNote));
@@ -115,18 +129,31 @@ public sealed class EnginesViewModel : PageViewModel
         "Motores externos só recebem texto depois que você autoriza (em Privacidade ou na primeira tradução). " +
         "Motores que precisam de chave ou endereço só são usados depois de configurados; as chaves ficam protegidas pelo Windows (DPAPI), nunca nas configurações.";
 
-    internal string LibreUrl => Settings.Current.EngineOptions.LibreTranslateUrl;
+    internal string UrlOf(string engineId) => engineId == OllamaEngine.EngineId
+        ? Settings.Current.EngineOptions.OllamaUrl
+        : Settings.Current.EngineOptions.LibreTranslateUrl;
+
+    internal string ModelOf() => Settings.Current.EngineOptions.OllamaModel;
 
     internal bool HasKey(EngineItemViewModel item) => item.SecretName != null && !string.IsNullOrEmpty(_secrets.Get(item.SecretName));
 
-    internal void SetLibreUrl(string? value)
+    internal void SetUrl(string engineId, string? value)
     {
         var url = value?.Trim() ?? string.Empty;
-        if (url == Settings.Current.EngineOptions.LibreTranslateUrl) return;
-        Settings.Current.EngineOptions.LibreTranslateUrl = url;
+        if (url == UrlOf(engineId)) return;
+        if (engineId == OllamaEngine.EngineId) Settings.Current.EngineOptions.OllamaUrl = url;
+        else Settings.Current.EngineOptions.LibreTranslateUrl = url;
 
         // O destino do texto mudou: a autorização dada ao servidor anterior não vale para o novo.
-        Settings.Current.Privacy.ConsentedEngines.RemoveAll(id => id.Equals(LibreTranslateEngine.EngineId, StringComparison.OrdinalIgnoreCase));
+        Settings.Current.Privacy.ConsentedEngines.RemoveAll(id => id.Equals(engineId, StringComparison.OrdinalIgnoreCase));
+        Settings.NotifyChanged();
+    }
+
+    internal void SetModel(string? value)
+    {
+        var model = value?.Trim() ?? string.Empty;
+        if (model == Settings.Current.EngineOptions.OllamaModel) return;
+        Settings.Current.EngineOptions.OllamaModel = model;
         Settings.NotifyChanged();
     }
 

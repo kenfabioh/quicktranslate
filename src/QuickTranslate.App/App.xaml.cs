@@ -86,7 +86,9 @@ public partial class App : Application
         var deepl = new DeepLEngine(http, () => secrets.Get(SecretNames.DeepLApiKey), RequestTimeout);
         var libre = new LibreTranslateEngine(http, () => _settings.Current.EngineOptions.LibreTranslateUrl,
             () => secrets.Get(SecretNames.LibreTranslateApiKey), RequestTimeout);
-        var translator = new TranslationService(new ITranslationEngine[] { google, deepl, libre }, _log);
+        var ollama = new OllamaEngine(http, () => _settings.Current.EngineOptions.OllamaUrl,
+            () => _settings.Current.EngineOptions.OllamaModel, RequestTimeout);
+        var translator = new TranslationService(new ITranslationEngine[] { google, deepl, libre, ollama }, _log);
 
         _foreground = new WindowsForegroundService();
         _notifier = new OverlayNotifier(() => _settings.Current.General.ShowStatusOverlay);
@@ -107,7 +109,7 @@ public partial class App : Application
             new LanguagesViewModel(_settings),
             new EnginesViewModel(_settings, translator, consent, secrets),
             new HotkeysViewModel(_settings, _hotkeys),
-            new AppsViewModel(_settings),
+            new AppsViewModel(_settings, translator),
             new GlossaryViewModel(_settings),
             new PrivacyViewModel(_settings, translator),
             new AdvancedViewModel(_settings),

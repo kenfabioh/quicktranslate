@@ -10,7 +10,7 @@ campo de mensagem é substituído pela tradução em inglês. Você revisa e env
 - Gratuito: nenhum motor exige assinatura, cartão ou API paga.
 - Interface e mensagens em português do Brasil.
 
-> Status: **v0.2.0**. Veja o [ROADMAP](ROADMAP.md) e o [CHANGELOG](CHANGELOG.md).
+> Status: **v0.3.0**. Veja o [ROADMAP](ROADMAP.md) e o [CHANGELOG](CHANGELOG.md).
 
 ## Requisitos
 - Windows 10/11 (x64)
@@ -37,6 +37,10 @@ aparece numa janela flutuante, com botão para copiar; nada é escrito no aplica
 
 **Outros motores:** em *Motores de tradução* você pode configurar DeepL API Free (chave gratuita) e LibreTranslate
 (instância própria). Eles entram no fallback automático, na ordem escolhida.
+
+**Offline:** configure o motor **Ollama** (ex.: modelo `gemma3:4b`) para traduzir sem enviar nada à internet.
+**Glossário:** em *Glossário* você define traduções fixas ("servidor" → "server"). **Perfis:** em *Aplicativos* cada
+aplicativo pode ter idiomas e motor preferido próprios.
 
 Por padrão os atalhos só funcionam no Discord (`Discord`, `DiscordPTB`, `DiscordCanary`); adicione outros em *Aplicativos*.
 

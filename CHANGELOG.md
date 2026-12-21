@@ -3,6 +3,33 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] — 2026-12-21
+
+Offline, glossário com traduções fixas, perfis por aplicativo e detecção de idioma.
+
+### Adicionado
+- Motor **Ollama** (modelo local; `POST /api/chat`, `temperature=0`): offline e gratuito, o texto não sai do computador
+  quando o Ollama está em `localhost`. Endereço e modelo configuráveis em Motores de tradução (padrão
+  `http://localhost:11434`; modelos ≤ 4B, ex.: `gemma3:4b`, cabem em 4 GB de VRAM). Tempo limite mínimo de 90 s para
+  o carregamento do modelo. Trocar o endereço revoga o consentimento.
+- **Glossário com tradução personalizada**: "servidor" → "server" (palavras inteiras, sem diferenciar caixa; a caixa
+  da tradução acompanha a do original). Aplicado também na tradução por segmentos e quando o texto só contém o termo.
+- **Perfis por aplicativo** (Aplicativos): idioma de origem/destino, idioma das mensagens recebidas e motor preferido
+  por processo; "Padrão" herda a configuração global. O motor preferido é tentado primeiro e os demais continuam como fallback.
+- **Detecção automática de idioma ponta a ponta**: com origem "Detectar automaticamente", se o texto já estiver no
+  idioma de destino nada é alterado e você é avisado (`AlreadyInTarget`); nas mensagens recebidas, a janela não abre
+  quando a mensagem já está no seu idioma.
+- 32 novos testes (223 no total).
+
+### Alterado
+- `TranslateOptions` ganhou `GlossaryEntries`; `OutgoingTranslationWorkflow.BuildOptions` aceita o nome do processo.
+- Textos da tela Idiomas atualizados (a tradução de mensagens recebidas existe desde a 0.2.0).
+
+### Não implementado (decisão registrada)
+- **Argos Translate** como motor próprio: é uma biblioteca Python (dependência pesada e manutenção incerta). Para usá-lo
+  offline, rode um LibreTranslate local (que usa o Argos) e aponte o motor LibreTranslate para `http://localhost:5000`.
+  Veja ADR-015.
+
 ## [0.2.0] — 2026-12-21
 
 Vários motores, tradução de mensagens recebidas e preservação de comandos de shell.

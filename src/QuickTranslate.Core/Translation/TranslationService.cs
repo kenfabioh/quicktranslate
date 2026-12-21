@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using QuickTranslate.Core.Diagnostics;
 using QuickTranslate.Core.Protection;
+using QuickTranslate.Core.Settings;
 
 namespace QuickTranslate.Core.Translation;
 
@@ -12,7 +13,8 @@ public sealed record TranslateOptions(
     string Target,
     IReadOnlyList<string> EnabledEngineIds,
     Func<string, bool> HasConsent,
-    IReadOnlyList<string> GlossaryTerms);
+    IReadOnlyList<string> GlossaryTerms,
+    IReadOnlyList<GlossaryEntry>? GlossaryEntries = null);
 
 public sealed record TranslationOutcome(
     string Text,
@@ -44,11 +46,18 @@ public sealed class TranslationService
 
     public async Task<TranslationOutcome> TranslateAsync(string text, TranslateOptions options, CancellationToken ct)
     {
-        var protector = new ContentProtector(options.GlossaryTerms);
+        var protector = new ContentProtector(options.GlossaryTerms, options.GlossaryEntries);
         var content = protector.Protect(text);
 
         if (!content.HasTranslatableText)
-            return new TranslationOutcome(text, null, null, false, true);
+        {
+            // Só havia trechos protegidos; se algum é termo do glossário com tradução fixa, aplica-a sem chamar motor.
+            var onlyGlossary = content.Pieces.Any(p => p.Kind == ProtectedKind.GlossaryTranslation)
+                ? content.Restore(content.Text) : null;
+            return onlyGlossary != null
+                ? new TranslationOutcome(onlyGlossary, null, null, false, false)
+                : new TranslationOutcome(text, null, null, false, true);
+        }
 
         var candidates = new List<ITranslationEngine>();
         ITranslationEngine? needsConsent = null;
@@ -132,7 +141,7 @@ public sealed class TranslationService
         {
             if (piece.IsProtected || !piece.Text.Any(char.IsLetter))
             {
-                sb.Append(piece.Text);
+                sb.Append(piece.Output);
                 continue;
             }
 

@@ -2,12 +2,12 @@
 
 Aplicativo Windows (C# / .NET 10 / WPF / MVVM) que traduz o que o usuário escreve no Discord (e, no futuro,
 outros apps) por atalho global. **Toda a comunicação com o usuário e toda a interface em português do Brasil.**
-Estado atual: **v0.2.0** (veja `ROADMAP.md` para o que vem a seguir e `CHANGELOG.md` para o que existe).
+Estado atual: **v0.3.0** (veja `ROADMAP.md` para o que vem a seguir e `CHANGELOG.md` para o que existe).
 
 ## Comandos
 ```powershell
 dotnet build QuickTranslate.slnx          # compila tudo (TreatWarningsAsErrors = true)
-dotnet test tests/QuickTranslate.Tests    # 191 testes xUnit
+dotnet test tests/QuickTranslate.Tests    # 223 testes xUnit
 dotnet run --project src/QuickTranslate.App
 ```
 Para rodar o app sem tocar nas configurações reais: `$env:QUICKTRANSLATE_DATA_DIR = "<pasta>"` antes de iniciar.
@@ -46,8 +46,8 @@ A política de execução do PowerShell bloqueia arquivos `.ps1`: rode comandos 
   (documente em `docs/TESTING.md`).
 
 ## Próximos passos (resumo do ROADMAP)
-v0.3.0: tradução offline (Argos/Ollama), glossário com tradução personalizada, perfis por aplicativo, detecção
-de idioma ponta a ponta. Pendente da 0.2.0: validação manual (Ctrl+Alt+R no Discord, DeepL/LibreTranslate reais).
+v0.4.0: instalador, atualizações, desempenho, testes de integração da camada Windows. Pendente de validação manual:
+0.2.0 (Ctrl+Alt+R no Discord, DeepL/LibreTranslate reais) e 0.3.0 (Ollama real, perfis e glossário no Discord).
 A 0.1.0 foi validada no Discord real em 21/12/2026 (veja docs/TESTING.md).
 
 ## Problemas conhecidos

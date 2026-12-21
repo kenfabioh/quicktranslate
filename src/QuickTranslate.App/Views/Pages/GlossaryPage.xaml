@@ -23,8 +23,42 @@
                     <Button DockPanel.Dock="Right" Content="Adicionar" Command="{Binding AddCommand}" Margin="8,0,0,0" Padding="14,5" IsDefault="False" />
                     <TextBox Text="{Binding NewTerm, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Novo termo" />
                 </DockPanel>
-                <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0"
-                           Text="Em breve (v0.3.0): traduções personalizadas por termo (ex.: sempre traduzir &quot;servidor&quot; como &quot;server&quot;)." />
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Traduções personalizadas" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="Sempre que o termo aparecer no texto, ele é trocado pela tradução que você definiu (ex.: &quot;servidor&quot; &#8594; &quot;server&quot;). Palavras inteiras, sem diferenciar maiúsculas; a caixa da tradução acompanha a do original. Termos dentro de links, códigos e comandos não são alterados." />
+                <ItemsControl ItemsSource="{Binding Entries}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,2">
+                                <Button DockPanel.Dock="Right" Content="Remover" Padding="10,3"
+                                        Command="{Binding DataContext.RemoveEntryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" />
+                                <TextBlock VerticalAlignment="Center" FontSize="14">
+                                    <Run Text="{Binding Term, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <Run Text="  &#8594;  " />
+                                    <Run Text="{Binding Translation, Mode=OneWay}" />
+                                </TextBlock>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding NewEntryTerm, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Termo" />
+                    <TextBlock Grid.Column="1" Text="&#8594;" VerticalAlignment="Center" Margin="10,0" />
+                    <TextBox Grid.Column="2" Text="{Binding NewEntryTranslation, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tradução" />
+                    <Button Grid.Column="3" Content="Adicionar" Command="{Binding AddEntryCommand}" Margin="8,0,0,0" Padding="14,5" />
+                </Grid>
             </StackPanel>
         </Border>
     </StackPanel>

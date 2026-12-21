@@ -25,7 +25,7 @@ public class IncomingWorkflowTests : IDisposable
         _settings.Current.Privacy.ConsentedEngines.Add("fake");
         _settings.Current.Engines = new() { new EngineEntry("fake", true) };
 
-        _engine = new FakeEngine("fake", r => $"[{r.SourceLanguage}>{r.TargetLanguage}] " + r.Text, external: true);
+        _engine = new FakeEngine("fake", r => $"[{r.SourceLanguage}>{r.TargetLanguage}] " + r.Text, external: true, detected: "en");
         _workflow = new IncomingTranslationWorkflow(
             _fg, _desktop, _desktop, new TranslationService(new[] { _engine }), _settings, _consent, _notifier, _presenter);
     }

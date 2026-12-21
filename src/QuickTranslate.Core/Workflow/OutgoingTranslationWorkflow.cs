@@ -17,6 +17,8 @@ public enum WorkflowStatus
     WindowChanged,
     TranslationFailed,
     Cancelled,
+    /// <summary>A origem foi detectada automaticamente e já é o idioma de destino.</summary>
+    AlreadyInTarget,
 }
 
 public sealed record WorkflowResult(WorkflowStatus Status, string Message)
@@ -120,7 +122,7 @@ public sealed class OutgoingTranslationWorkflow
             TranslationOutcome outcome;
             try
             {
-                outcome = await TranslateWithConsentAsync(text, settings, ct).ConfigureAwait(false);
+                outcome = await TranslateWithConsentAsync(text, settings, target.ProcessName, ct).ConfigureAwait(false);
             }
             catch (ConsentRequiredException)
             {
@@ -131,6 +133,11 @@ public sealed class OutgoingTranslationWorkflow
             {
                 return Report(new WorkflowResult(WorkflowStatus.TranslationFailed, ex.Message), NotificationKind.Error);
             }
+
+            var options = BuildOptions(settings, false, target.ProcessName);
+            if (options.Source == LanguageCatalog.Auto && LanguageCatalog.SameLanguage(outcome.DetectedSourceLanguage, options.Target))
+                return Report(new WorkflowResult(WorkflowStatus.AlreadyInTarget,
+                    $"O texto já está em {LanguageCatalog.NameOf(options.Target)}. Nada foi alterado."), NotificationKind.Warning);
 
             if (outcome.NothingToTranslate)
                 return Report(new WorkflowResult(WorkflowStatus.NoText, "O texto só contém trechos que não são traduzidos (links, códigos, emojis...)."), NotificationKind.Warning);
@@ -191,11 +198,11 @@ public sealed class OutgoingTranslationWorkflow
         return await _clipboard.WaitForTextOtherThanAsync(sentinel, settings.Advanced.CopyTimeoutMs, ct).ConfigureAwait(false);
     }
 
-    private async Task<TranslationOutcome> TranslateWithConsentAsync(string text, AppSettings settings, CancellationToken ct)
+    private async Task<TranslationOutcome> TranslateWithConsentAsync(string text, AppSettings settings, string processName, CancellationToken ct)
     {
         try
         {
-            return await _translator.TranslateAsync(text, BuildOptions(settings), ct).ConfigureAwait(false);
+            return await _translator.TranslateAsync(text, BuildOptions(settings, false, processName), ct).ConfigureAwait(false);
         }
         catch (ConsentRequiredException consent)
         {
@@ -208,16 +215,40 @@ public sealed class OutgoingTranslationWorkflow
             _settings.Save();
             _log.Info($"Consentimento concedido para o motor {consent.EngineId}.");
 
-            return await _translator.TranslateAsync(text, BuildOptions(settings), ct).ConfigureAwait(false);
+            return await _translator.TranslateAsync(text, BuildOptions(settings, false, processName), ct).ConfigureAwait(false);
         }
     }
 
-    public static TranslateOptions BuildOptions(AppSettings settings, bool incoming = false) => new(
-        incoming ? "auto" : settings.Languages.OutgoingSource,
-        incoming ? settings.Languages.IncomingTarget : settings.Languages.OutgoingTarget,
-        settings.Engines.Where(e => e.Enabled).Select(e => e.Id).ToList(),
-        id => settings.Privacy.ConsentedEngines.Contains(id, StringComparer.OrdinalIgnoreCase),
-        settings.Glossary.ProtectedTerms.ToList());
+    /// <summary>
+    /// Monta as opções de tradução. O perfil do aplicativo (se houver) substitui idiomas e dá prioridade a um motor;
+    /// os demais motores habilitados continuam como fallback.
+    /// </summary>
+    public static TranslateOptions BuildOptions(AppSettings settings, bool incoming = false, string? processName = null)
+    {
+        var profile = settings.ProfileFor(processName);
+        var source = incoming ? LanguageCatalog.Auto : Pick(profile?.OutgoingSource, settings.Languages.OutgoingSource);
+        var target = incoming
+            ? Pick(profile?.IncomingTarget, settings.Languages.IncomingTarget)
+            : Pick(profile?.OutgoingTarget, settings.Languages.OutgoingTarget);
+
+        var engines = settings.Engines.Where(e => e.Enabled).Select(e => e.Id).ToList();
+        var preferred = profile?.PreferredEngine;
+        if (!string.IsNullOrWhiteSpace(preferred))
+        {
+            // O motor preferido vai primeiro, mesmo que não esteja habilitado globalmente.
+            engines.RemoveAll(id => id.Equals(preferred, StringComparison.OrdinalIgnoreCase));
+            engines.Insert(0, preferred);
+        }
+
+        return new TranslateOptions(
+            source, target, engines,
+            id => settings.Privacy.ConsentedEngines.Contains(id, StringComparer.OrdinalIgnoreCase),
+            settings.Glossary.ProtectedTerms.ToList(),
+            settings.Glossary.Entries.ToList());
+    }
+
+    private static string Pick(string? profileValue, string global) =>
+        string.IsNullOrWhiteSpace(profileValue) ? global : profileValue;
 
     private static bool IsAllowed(AppSettings settings, string processName) =>
         settings.Apps.AllowedProcesses.Contains(AppSettings.NormalizeProcessName(processName), StringComparer.OrdinalIgnoreCase);

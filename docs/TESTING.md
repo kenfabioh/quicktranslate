@@ -4,7 +4,7 @@
 ```powershell
 dotnet test tests/QuickTranslate.Tests
 ```
-Estado em v0.2.0: **191 testes, todos passando** (xUnit 2.9, `net10.0-windows`; sem bibliotecas de mock — apenas fakes em `Helpers/Fakes.cs`).
+Estado em v0.3.0: **223 testes, todos passando** (xUnit 2.9, `net10.0-windows`; sem bibliotecas de mock — apenas fakes em `Helpers/Fakes.cs`).
 
 ## O que é coberto automaticamente (Core)
 | Área | Arquivo | O que verifica |
@@ -17,6 +17,9 @@ Estado em v0.2.0: **191 testes, todos passando** (xUnit 2.9, `net10.0-windows`; 
 | Comandos de shell | `CommandProtectionTests` | Linux/PowerShell em texto corrido, linhas com prompt, comando com URL, crases, vários comandos, e prosa comum que **não** deve ser protegida |
 | Mensagens recebidas | `IncomingWorkflowTests` | Seleção vs. área de transferência, auto-detecção, não escreve no app, restaura clipboard, app não permitido, consentimento, limite de tamanho, conteúdo técnico preservado, log sem conteúdo |
 | DeepL / LibreTranslate | `DeepLEngineTests`, `LibreTranslateEngineTests`, `ConfigurableEngineFallbackTests` | Requisições (POST/JSON, cabeçalho, texto fora da URL), mapeamento de idiomas, erros HTTP sem vazar texto, loopback = local, motor não configurado ignorado, fallback entre motores |
+| Glossário personalizado | `GlossaryTranslationTests` | Substituição após restaurar, caixa, palavras inteiras, termo mais longo vence, entradas adjacentes, código/URL intactos, tradução por segmentos, texto só com o termo, normalização |
+| Perfis e detecção | `ProfileAndDetectionTests` | Perfil por app (idiomas e motor preferido), fluxo usa o perfil, auto-detect = destino não altera o texto, mensagem recebida já no idioma não abre janela, idiomas com região, ida-e-volta dos perfis |
+| Ollama | `OllamaEngineTests` | Requisição `/api/chat` e prompt, auto-detect no prompt, loopback = local, sem modelo = não configurado, erros sem vazar texto, resposta vazia/inválida, marcadores perdidos → segmentos |
 | Atalhos | `HotkeyGestureTests` | Parse/formatação, valores iguais aos do Win32 |
 | Configurações/segredos | `SettingsAndSecretsTests` | Padrões, ida-e-volta, arquivo corrompido, normalização, DPAPI (sem texto puro no arquivo) |
 
@@ -71,3 +74,14 @@ Alvo: janela própria com `RichTextBox` (processo `powershell`, liberado só via
 3. DeepL: salvar uma chave `:fx` real → "Testar motor"; remover a chave → motor volta a "não configurado".
 4. LibreTranslate local (`http://localhost:5000`) → sem pedido de consentimento; trocar a URL → consentimento pedido de novo.
 5. Fallback: Google bloqueado/offline + DeepL configurado → tradução sai pelo DeepL.
+
+## Verificação da v0.3.0 (2026-12-21)
+- ✅ Telas *Aplicativos* (perfis), *Glossário* (traduções personalizadas) e *Motores de tradução* (Ollama/LibreTranslate) inspecionadas visualmente; perfil e entrada carregados de um `settings.json` de teste.
+- ⚠️ Não validado: Ollama real (não instalado), perfis e glossário no Discord real.
+
+### Pendente de validação manual (0.3.0)
+1. Instalar o Ollama + `ollama pull gemma3:4b`, informar o modelo em Motores de tradução → "Testar motor"; medir tempo e fidelidade aos marcadores com frases reais (links, menções, comandos).
+2. Glossário: cadastrar `servidor → server` e traduzir "o servidor caiu" no Discord.
+3. Perfil: criar perfil para `Discord` com destino "Espanhol" e confirmar a troca de idioma só nesse aplicativo.
+4. Origem "Detectar automaticamente" + texto já em inglês (destino inglês) → aviso, campo intacto.
+5. Mensagem recebida já em português → aviso "já está em Português", sem janela.

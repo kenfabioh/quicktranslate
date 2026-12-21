@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using QuickTranslate.Core.Settings;
 
 namespace QuickTranslate.Core.Protection;
 
@@ -17,6 +18,8 @@ public enum ProtectedKind
     UnixPath,
     FileName,
     GlossaryTerm,
+    /// <summary>Termo do glossário com tradução personalizada (substituído pela tradução fixa).</summary>
+    GlossaryTranslation,
     Emoji,
     MarkdownMarker,
 }
@@ -29,7 +32,7 @@ public enum MarkerAffinity
     Closing,
 }
 
-internal readonly record struct Span(int Start, int Length, ProtectedKind Kind, MarkerAffinity Affinity = MarkerAffinity.None)
+internal readonly record struct Span(int Start, int Length, ProtectedKind Kind, MarkerAffinity Affinity = MarkerAffinity.None, string? Replacement = null)
 {
     public int End => Start + Length;
 }
@@ -98,9 +101,18 @@ public sealed class ContentProtector
         @"(?<open>(?<![\w_])_(?=[^\s_]))|(?<close>(?<=[^\s_])_(?![\w_]))", RegexOptions.Compiled);
 
     private readonly IReadOnlyList<Regex> _glossary;
+    private readonly IReadOnlyList<(Regex Pattern, string Translation)> _replacements;
 
-    public ContentProtector(IEnumerable<string>? glossaryTerms = null)
+    public ContentProtector(IEnumerable<string>? glossaryTerms = null, IEnumerable<GlossaryEntry>? glossaryEntries = null)
     {
+        _replacements = (glossaryEntries ?? Array.Empty<GlossaryEntry>())
+            .Where(e => e != null && !string.IsNullOrWhiteSpace(e.Term) && e.Translation != null)
+            .GroupBy(e => e.Term.Trim(), StringComparer.OrdinalIgnoreCase).Select(g => g.First())
+            .OrderByDescending(e => e.Term.Trim().Length)
+            .Select(e => (new Regex(@"(?<![\w])" + Regex.Escape(e.Term.Trim()) + @"(?![\w])",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), e.Translation.Trim()))
+            .ToList();
+
         _glossary = (glossaryTerms ?? Array.Empty<string>())
             .Select(t => t?.Trim() ?? string.Empty)
             .Where(t => t.Length > 0)
@@ -139,6 +151,13 @@ public sealed class ContentProtector
         Collect(IpAddress, ProtectedKind.IpAddress, 6);
         Collect(UnixPath, ProtectedKind.UnixPath, 7, m => (m.Index, TrimTrailingPunctuation(m.Value, m.Index, out var len) ? len : m.Length));
         Collect(FileName, ProtectedKind.FileName, 8);
+        foreach (var (pattern, translation) in _replacements)
+        {
+            foreach (Match m in pattern.Matches(text))
+                candidates.Add((new Span(m.Index, m.Length, ProtectedKind.GlossaryTranslation, MarkerAffinity.None,
+                    MatchCase(m.Value, translation)), 8));
+        }
+
         foreach (var g in _glossary) Collect(g, ProtectedKind.GlossaryTerm, 9);
         Collect(Emoji, ProtectedKind.Emoji, 10);
 
@@ -150,6 +169,17 @@ public sealed class ContentProtector
         accepted.Sort((a, b) => a.Start.CompareTo(b.Start));
 
         return ProtectedContent.Build(text, accepted);
+    }
+
+    /// <summary>Adapta a caixa da tradução fixa à do original ("Servidor" → "Server", "API" → "API").</summary>
+    private static string MatchCase(string original, string translation)
+    {
+        if (translation.Length == 0 || original.Length == 0) return translation;
+        if (original.Length > 1 && original.All(c => !char.IsLetter(c) || char.IsUpper(c)) && original.Any(char.IsLetter))
+            return translation.ToUpperInvariant();
+        if (char.IsUpper(original[0]) && char.IsLower(translation[0]))
+            return char.ToUpperInvariant(translation[0]) + translation[1..];
+        return translation;
     }
 
     private static List<Span> ResolveOverlaps(List<(Span Span, int Priority)> candidates)
@@ -238,7 +268,11 @@ public sealed class ContentProtector
 }
 
 /// <summary>Um trecho do texto: protegido (não traduzir) ou traduzível.</summary>
-public sealed record TextPiece(string Text, bool IsProtected, ProtectedKind? Kind = null, MarkerAffinity Affinity = MarkerAffinity.None);
+public sealed record TextPiece(string Text, bool IsProtected, ProtectedKind? Kind = null, MarkerAffinity Affinity = MarkerAffinity.None, string? Replacement = null)
+{
+    /// <summary>O que entra no texto final: a tradução fixa do glossário, se houver; senão o próprio trecho.</summary>
+    public string Output => Replacement ?? Text;
+}
 
 /// <summary>Resultado da proteção: texto com marcadores + informações para restaurar.</summary>
 public sealed class ProtectedContent
@@ -275,7 +309,7 @@ public sealed class ProtectedContent
         foreach (var s in MergeAdjacent(spans))
         {
             if (s.Start > pos) pieces.Add(new TextPiece(text[pos..s.Start], false));
-            pieces.Add(new TextPiece(text.Substring(s.Start, s.Length), true, s.Kind, s.Affinity));
+            pieces.Add(new TextPiece(text.Substring(s.Start, s.Length), true, s.Kind, s.Affinity, s.Replacement));
             pos = s.End;
         }
 
@@ -293,7 +327,7 @@ public sealed class ProtectedContent
         {
             if (current is { } c && c.End == s.Start &&
                 c.Affinity == MarkerAffinity.None && s.Affinity == MarkerAffinity.None &&
-                c.Kind == s.Kind)
+                c.Replacement == null && s.Replacement == null && c.Kind == s.Kind)
             {
                 current = c with { Length = c.Length + s.Length };
                 continue;
@@ -351,7 +385,7 @@ public sealed class ProtectedContent
                 while (start > pos && translated[start - 1] == ' ') start--;
 
             if (start > pos) sb.Append(translated, pos, start - pos);
-            sb.Append(piece.Text);
+            sb.Append(piece.Output);
             pos = end;
         }
 

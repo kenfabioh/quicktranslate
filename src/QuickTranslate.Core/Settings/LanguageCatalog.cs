@@ -35,4 +35,34 @@ public static class LanguageCatalog
 
     public static string NameOf(string code) =>
         Sources.FirstOrDefault(l => string.Equals(l.Code, code, StringComparison.OrdinalIgnoreCase))?.Name ?? code;
+
+    /// <summary>Código do idioma sem região, em minúsculas ("pt-BR" → "pt", "zh-CN" → "zh").</summary>
+    public static string BaseCode(string? code) =>
+        (code ?? string.Empty).Split('-', '_')[0].Trim().ToLowerInvariant();
+
+    /// <summary>True se os dois códigos se referem ao mesmo idioma (ignora a região).</summary>
+    public static bool SameLanguage(string? a, string? b) =>
+        BaseCode(a).Length > 0 && BaseCode(a) == BaseCode(b);
+
+    /// <summary>Nome do idioma em inglês (usado em instruções para modelos de linguagem).</summary>
+    public static string EnglishNameOf(string code) => BaseCode(code) switch
+    {
+        "pt" => "Portuguese",
+        "en" => "English",
+        "es" => "Spanish",
+        "fr" => "French",
+        "de" => "German",
+        "it" => "Italian",
+        "nl" => "Dutch",
+        "pl" => "Polish",
+        "ru" => "Russian",
+        "uk" => "Ukrainian",
+        "tr" => "Turkish",
+        "ar" => "Arabic",
+        "hi" => "Hindi",
+        "ja" => "Japanese",
+        "ko" => "Korean",
+        "zh" => "Chinese",
+        _ => code,
+    };
 }

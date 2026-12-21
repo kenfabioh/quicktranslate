@@ -5,7 +5,7 @@
         <Border Style="{StaticResource Card}">
             <StackPanel>
                 <TextBlock Text="Mensagens que você escreve" Style="{StaticResource CardTitle}" />
-                <TextBlock Text="O texto do campo de mensagem é traduzido do idioma de origem para o idioma de destino." Style="{StaticResource Hint}" Margin="0,0,0,12" />
+                <TextBlock Text="O texto do campo de mensagem é traduzido do idioma de origem para o idioma de destino. Com &quot;Detectar automaticamente&quot;, se o texto já estiver no idioma de destino, nada é alterado." Style="{StaticResource Hint}" Margin="0,0,0,12" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -28,7 +28,7 @@
         <Border Style="{StaticResource Card}">
             <StackPanel>
                 <TextBlock Text="Mensagens que você recebe" Style="{StaticResource CardTitle}" />
-                <TextBlock Text="Idioma para o qual as mensagens recebidas serão traduzidas. A tradução de mensagens recebidas chega na versão 0.2.0; a escolha já fica salva." Style="{StaticResource Hint}" Margin="0,0,0,12" />
+                <TextBlock Text="Idioma para o qual as mensagens recebidas serão traduzidas (atalho em Atalhos). O idioma de origem é sempre detectado; se a mensagem já estiver neste idioma, você é avisado." Style="{StaticResource Hint}" Margin="0,0,0,12" />
                 <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding IncomingTarget}" DisplayMemberPath="Name"
                           MinWidth="260" HorizontalAlignment="Left" AutomationProperties.Name="Idioma das mensagens recebidas" />
             </StackPanel>

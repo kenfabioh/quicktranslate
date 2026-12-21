@@ -109,7 +109,7 @@ public sealed class IncomingTranslationWorkflow
             TranslationOutcome outcome;
             try
             {
-                outcome = await TranslateWithConsentAsync(text, settings, ct).ConfigureAwait(false);
+                outcome = await TranslateWithConsentAsync(text, settings, target.ProcessName, ct).ConfigureAwait(false);
             }
             catch (ConsentRequiredException)
             {
@@ -124,6 +124,11 @@ public sealed class IncomingTranslationWorkflow
             if (outcome.NothingToTranslate)
                 return Report(new WorkflowResult(WorkflowStatus.NoText,
                     "O texto só contém trechos que não são traduzidos (links, códigos, emojis...)."), NotificationKind.Warning);
+
+            var incomingTarget = OutgoingTranslationWorkflow.BuildOptions(settings, incoming: true, processName: target.ProcessName).Target;
+            if (LanguageCatalog.SameLanguage(outcome.DetectedSourceLanguage, incomingTarget))
+                return Report(new WorkflowResult(WorkflowStatus.AlreadyInTarget,
+                    $"A mensagem já está em {LanguageCatalog.NameOf(incomingTarget)}."), NotificationKind.Warning);
 
             var engineName = outcome.EngineId != null ? _translator.Find(outcome.EngineId)?.DisplayName ?? outcome.EngineId : "";
             _presenter.Show(new IncomingTranslation(outcome.Text, engineName, outcome.DetectedSourceLanguage));
@@ -153,11 +158,11 @@ public sealed class IncomingTranslationWorkflow
         return await _clipboard.WaitForTextOtherThanAsync(sentinel, Math.Min(settings.Advanced.CopyTimeoutMs, 500), ct).ConfigureAwait(false);
     }
 
-    private async Task<TranslationOutcome> TranslateWithConsentAsync(string text, AppSettings settings, CancellationToken ct)
+    private async Task<TranslationOutcome> TranslateWithConsentAsync(string text, AppSettings settings, string processName, CancellationToken ct)
     {
         try
         {
-            return await _translator.TranslateAsync(text, OutgoingTranslationWorkflow.BuildOptions(settings, incoming: true), ct).ConfigureAwait(false);
+            return await _translator.TranslateAsync(text, OutgoingTranslationWorkflow.BuildOptions(settings, incoming: true, processName: processName), ct).ConfigureAwait(false);
         }
         catch (ConsentRequiredException consent)
         {
@@ -170,7 +175,7 @@ public sealed class IncomingTranslationWorkflow
             _settings.Save();
             _log.Info($"Consentimento concedido para o motor {consent.EngineId}.");
 
-            return await _translator.TranslateAsync(text, OutgoingTranslationWorkflow.BuildOptions(settings, incoming: true), ct).ConfigureAwait(false);
+            return await _translator.TranslateAsync(text, OutgoingTranslationWorkflow.BuildOptions(settings, incoming: true, processName: processName), ct).ConfigureAwait(false);
         }
     }
 

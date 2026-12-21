@@ -38,5 +38,55 @@
                 <TextBlock Text="{Binding Message}" Style="{StaticResource Hint}" Margin="0,8,0,0" />
             </StackPanel>
         </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Perfis por aplicativo" Style="{StaticResource CardTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                           Text="Idiomas e motor preferido diferentes para um aplicativo específico (ex.: Telegram traduz para espanhol). Campos em &quot;Padrão&quot; seguem a configuração global. O motor preferido é tentado primeiro; os demais motores habilitados continuam como alternativa." />
+                <ItemsControl ItemsSource="{Binding Profiles}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#33808080" BorderThickness="0,0,0,1" Padding="0,8,0,12" Margin="0,0,0,4">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Remover perfil" Padding="10,3"
+                                                Command="{Binding DataContext.RemoveProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <TextBlock Text="{Binding Process}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <Grid Margin="0,10,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="190" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Eu escrevo em" VerticalAlignment="Center" Margin="0,0,0,8" />
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding DataContext.SourceOptions, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                  SelectedItem="{Binding OutgoingSource}" DisplayMemberPath="Name" MinWidth="260" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                                        <TextBlock Grid.Row="1" Text="Traduzir para" VerticalAlignment="Center" Margin="0,0,0,8" />
+                                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding DataContext.TargetOptions, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                  SelectedItem="{Binding OutgoingTarget}" DisplayMemberPath="Name" MinWidth="260" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                                        <TextBlock Grid.Row="2" Text="Mensagens recebidas para" VerticalAlignment="Center" Margin="0,0,0,8" />
+                                        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding DataContext.TargetOptions, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                  SelectedItem="{Binding IncomingTarget}" DisplayMemberPath="Name" MinWidth="260" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                                        <TextBlock Grid.Row="3" Text="Motor preferido" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding DataContext.EngineOptions, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                  SelectedItem="{Binding PreferredEngine}" MinWidth="260" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Right" Content="Criar perfil" Command="{Binding AddProfileCommand}" Margin="8,0,0,0" Padding="14,5" />
+                    <ComboBox IsEditable="True" Text="{Binding NewProfileProcess, UpdateSourceTrigger=PropertyChanged}"
+                              ItemsSource="{Binding Processes}" AutomationProperties.Name="Aplicativo do novo perfil" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
     </StackPanel>
 </UserControl>

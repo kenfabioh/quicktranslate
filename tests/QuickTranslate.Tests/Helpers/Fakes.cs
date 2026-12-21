@@ -7,13 +7,15 @@ namespace QuickTranslate.Tests.Helpers;
 internal sealed class FakeEngine : ITranslationEngine
 {
     private readonly Func<TranslationRequest, string> _translate;
+    private readonly string? _detected;
 
-    public FakeEngine(string id, Func<TranslationRequest, string> translate, bool external = false)
+    public FakeEngine(string id, Func<TranslationRequest, string> translate, bool external = false, string? detected = "pt")
     {
         Id = id;
         DisplayName = "Fake " + id;
         RequiresExternalService = external;
         _translate = translate;
+        _detected = detected;
     }
 
     public string Id { get; }
@@ -25,7 +27,7 @@ internal sealed class FakeEngine : ITranslationEngine
     public Task<TranslationResult> TranslateAsync(TranslationRequest request, CancellationToken cancellationToken)
     {
         Requests.Add(request.Text);
-        return Task.FromResult(new TranslationResult(_translate(request), Id, "pt"));
+        return Task.FromResult(new TranslationResult(_translate(request), Id, _detected));
     }
 }
 
