@@ -135,11 +135,16 @@ public class UpdateCheckerTests : IDisposable
         var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(payload) });
         var values = new List<double>();
 
-        await Checker(handler).DownloadAsync(new UpdateManifest("1.0.0", "https://example.com/a.exe", Sha(payload)), _dir.File("u"), new Progress<double>(values.Add), default);
-        // Progress<T> entrega no pool de threads, de forma assíncrona: espera (com limite) o último valor chegar.
-        for (var i = 0; i < 100 && !values.Any(v => v > 0.99); i++) await Task.Delay(20);
+        await Checker(handler).DownloadAsync(new UpdateManifest("1.0.0", "https://example.com/a.exe", Sha(payload)), _dir.File("u"), new SyncProgress(values), default);
 
         Assert.Contains(values, v => v > 0.99);
+        Assert.Equal(values.OrderBy(v => v), values); // progresso nunca recua
+    }
+
+    /// <summary>Relator síncrono: <see cref="Progress{T}"/> entrega em paralelo no pool, o que torna a coleta instável.</summary>
+    private sealed class SyncProgress(List<double> sink) : IProgress<double>
+    {
+        public void Report(double value) => sink.Add(value);
     }
 
     [Theory]
